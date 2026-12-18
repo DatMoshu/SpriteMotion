@@ -7,8 +7,8 @@
 `build` makes one preview-coverage job per item (the job the lab's Render makes) and records the job names in
 DIR/jobs.json. `body` renders the bare body into DIR/body. `composite` stacks every job's frames over the body, checks
 each frame (256x256 RGBA, clipped, empty) and writes contact sheets, an overview, two GIFs and a per-slot table into
---out, named spritemotion_<story>_<subject>_<kind>_<YYYYMMDD-HHMM>.<ext>. All of it is built from game-derived frames:
-keep the output external and private.
+--out, named spritemotion_<story>_<subject>_<kind>_<YYYYMMDD-HHMM>.<ext>. Work and output folders must be outside the
+checkout; output from a licensed or game-derived pack stays private.
 """
 import argparse
 import json
@@ -23,6 +23,17 @@ ACTIONS = {0: '00_walk_unarmed', 4: '04_stand', 9: '09_attack_1h_slash', 17: '17
 # Back to front: what the client draws first sits underneath.
 ORDER = ['back', 'boots', 'knees', 'legs', 'hips', 'chest', 'upper-arms', 'forearms', 'elbows', 'shoulders', 'gloves',
          'hip-back', 'hip-front', 'hip-sides', 'face', 'hair', 'helm']
+# Packs mapped straight onto UO layers (the CC0 starter) name slots by layer; this is the client's back-to-front order.
+UO_ORDER = ['Cloak', 'Backpack', 'Shirt', 'Pants', 'Shoes', 'InnerLegs', 'Arms', 'InnerTorso', 'MiddleTorso', 'Ring',
+            'Talisman', 'Bracelet', 'Face', 'Gloves', 'OuterLegs', 'OuterTorso', 'Waist', 'Neck', 'Hair', 'FacialHair',
+            'Earrings', 'Helm', 'OneHanded', 'TwoHanded']
+
+
+def draw_rank(slot):
+    """Back-to-front position of a slot, for pack slot names and UO layer names alike."""
+    if slot in ORDER: return ORDER.index(slot)
+    if slot in UO_ORDER: return UO_ORDER.index(slot)
+    raise ValueError(f'Unknown slot {slot!r}: add it to ORDER or UO_ORDER')
 
 
 def read_json(path):
@@ -55,7 +66,7 @@ def body(args):
     blend = next((backend/'model').glob('*.blend'))
     out = Path(args.work)/'body'; out.mkdir(parents=True, exist_ok=True)
     command = [pipeline.blender_path(), '--background', '--factory-startup', '--python-exit-code', '1', str(blend), '--python',
-               str(Path(__file__).with_name('body_render.py')), '--', str(backend), str(out), ','.join(ACTIONS.values())]
+               str(Path(__file__).with_name('body_render.py')), '--', str(backend), str(out) + '/', ','.join(ACTIONS.values())]   # the renderer appends LAYER to OUT_DIR as a string
     with pipeline.storage.Store(Path(args.work)).session() as store:
         result = store.process(command, out)
     if result:
@@ -70,7 +81,7 @@ def composite(args):
     catalog = {i['id']: i for i in catalog_doc['items']}
     layer_of = {p['code']: p.get('uo_layer') for p in read_json(catalog_doc['mapping'])['parts']}
     stamp = time.strftime('%Y%m%d-%H%M')
-    items = sorted(jobs, key=lambda i: ORDER.index(catalog[i]['slot']))
+    items = sorted(jobs, key=lambda i: draw_rank(catalog[i]['slot']))
     import pipeline
     jobs_dir = pipeline.HOME/'jobs'
 

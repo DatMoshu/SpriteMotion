@@ -2,6 +2,14 @@
 
 ## 0.2.0 (unreleased, tag is the maintainer's step)
 
+### Documentation
+- README reorganized: how it works, components, quick start, documentation map, repository layout, development and
+  credits. Setup now points at the vendored body: `pipeline.py setup --source third_party/UO_Model3D_v13`.
+
+### Whole-outfit render
+- `composite` accepts UO layer slot names (the CC0 starter) as well as pack slot names, in client draw order.
+- `body` writes to `DIR/body/body` again (the renderer joins its output folder and layer name as a string).
+
 ### Package
 - JSON schemas ship as package data (`spritemotion.schemas`) with `version()`, `path()` and `load_file()`. The package
   has no required dependencies; numpy and Pillow are the `imaging` extra (#23).

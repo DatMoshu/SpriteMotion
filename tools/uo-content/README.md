@@ -7,7 +7,7 @@ This is the active UO item-authoring path. It uses the **shared UO_Model3D model
 Requires Python 3.10+, Pillow, NumPy and Blender 4.2+. Set `SPRITEMOTION_BLENDER` if Blender is not on PATH or in the usual Windows install directory.
 
 ```powershell
-python tools/uo-content/pipeline.py setup --source <extracted-UO_Model3D-main-folder>
+python tools/uo-content/pipeline.py setup --source third_party/UO_Model3D_v13   # or another UO_Model3D folder
 python tools/uo-content/studio.py
 ```
 

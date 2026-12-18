@@ -4,159 +4,140 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <!-- hero-gif -->
+![A CC0 starter outfit on Levy's UO_Model3D body, rendered by SpriteMotion: the walk in the five stored directions](https://raw.githubusercontent.com/wiki/DatMoshu/SpriteMotion/images/outfit-walk-5dir.gif)
 
-**Create, fit and render equipment for Ultima Online's classic 2D characters.**
+**Author new equipment for Ultima Online's classic 2D characters: fit a 3D item on the animated UO body,
+render it in Blender, and get client-ready frames for every action and facing.**
 
-SpriteMotion is a local content-authoring toolkit. Bring a 3D item, artwork or a
-mapped asset pack into the **Content Studio**, adjust its placement on an animated
-body in **Fit Lab**, and use Blender to produce transparent equipment frames and
-client import packages. Your models, game data and generated content stay on your
-machine.
+SpriteMotion is a local, MIT-licensed toolkit. It runs on your machine. Your models, game data and generated
+content never leave it.
 
-**Status: public development preview.** The tools are available now; fitting and
-rendering still need broader animation and in-game validation. This is not yet a
-one-click installation or a guarantee that every item fits every animation.
+> **Status: development preview (0.2.0, unreleased).** The authoring path works end to end. Coverage of every
+> action, facing and slot, and in-game validation, are still in progress. See the [roadmap](ROADMAP.md).
 
-## The tools
+## How it works
 
-| Tool | What it does |
-|---|---|
-| [Content Studio](tools/uo-content/README.md) | Imports equipment models, applies artwork to templates, configures builds and reviews rendered animations. |
-| [Fit Lab](tools/fit-lab/README.md) | Previews mapped parts on the animated body; adjusts slot offset, rotation, scale and binding; tunes body hiding under clothing. |
-| [Blender build pipeline](tools/uo-content/README.md#outputs-and-importing) | Produces transparent PNG frames, an editable item scene, VD animation data, review sheets and import packages. |
-| [Client staging tools](tools/uo-content/README.md#outputs-and-importing) | Prepare new client files and equipment definitions for review without modifying the source client installation. |
-| [Sprite Pose Editor](tools/sprite-pose-editor/README.md) | The earlier reconstruction workflow: annotate original sprites and fit a rig to those measurements. Still available for research and annotation. |
+```
+ 3D item / template / asset-pack part
+        │
+        ▼
+ Content Studio ──► Fit Lab ──► Blender build ──► review sheets, .vd, client import package
+ (import, build)   (place, tune,   (35 actions ×
+                    hide body)      5 stored directions)
+```
 
-Fit Lab includes undo/redo, a 100-step history, autosave, browser crash recovery
-and the previous three disk saves. Enlarged previews can animate and cycle
-directions independently, with original UO pixels, a 3D body or content-only views.
-It can also load a folder of already fitted, self-contained GLBs. See the
-[Fit Lab guide](tools/fit-lab/README.md) for requirements and recovery behavior.
+1. **Bring an item.** Import a GLB, FBX, STL or `.blend` file, pick a bundled CC0 starter, or configure a procedural
+   template in **Content Studio**.
+2. **Fit it.** In **Fit Lab**, place it on the animated body through the UO camera. Tune offset, rotation, scale and
+   binding per slot, and hide body faces under clothing so nothing pokes through.
+3. **Build it.** Blender binds the item to the canonical 54-bone rig and renders transparent frames on a
+   256 × 256 canvas. It writes a UOFiddler `.vd` file, review atlases and an import package.
+4. **Stage it.** Client staging writes patched *copies* of the client files plus a cosmetic ModernUO/ServUO item
+   class. Your client installation is never modified.
 
-Text input configures equipment templates; pictures supply template artwork.
-Neither is an unrestricted text-to-3D or single-image reconstruction system.
-Agent-assisted artwork and geometry can enter through the same asset pipeline.
+The body is **UO_Model3D v13 by Levy**: a rigged 3D rebuild of UO body 0x190, with 54 bones and the 35 original
+actions. It is vendored in [`third_party/UO_Model3D_v13`](third_party/UO_Model3D_v13/NOTICE.md) with the
+author's permission.
 
-## Start with Content Studio
+## Components
 
-You need **Python 3.10+**, **Blender 4.2+**, and a separately obtained, compatible
-**UO_Model3D** source folder for the current UO equipment workflow. The reference
-model and its artwork are not included in this repository. Godot is only needed
-for the separate Sprite Pose Editor or a GUO host, not the standalone web tools.
+| Component | Purpose | Docs |
+|---|---|---|
+| Content Studio | Import or configure an item, build previews or full builds, review all 8 facings, download outputs | [tools/uo-content](tools/uo-content/README.md) |
+| Fit Lab | Live 3D fitting per slot, scoped corrections, body hiding, Blender render pane, undo/history/autosave | [tools/fit-lab](tools/fit-lab/README.md) |
+| Blender build pipeline | Bind, render, validate and package; selective rebuild of changed blocks only | [tools/uo-content](tools/uo-content/README.md#outputs-and-importing) |
+| Whole-outfit render | Build every piece of an outfit and composite it in client layer order | [tools/whole-outfit](tools/whole-outfit/README.md) |
+| Client staging | Patched client-file copies, inventory art, tiledata and server item class | [tools/uo-content](tools/uo-content/README.md#outputs-and-importing) |
+| Transfer export | Hand a finished job to another tool (for example, GUO's importer) | [docs/transfer-artifact.md](docs/transfer-artifact.md) |
+| Sprite Pose Editor | The earlier reconstruction workflow: annotate sprites and fit a rig to them | [tools/sprite-pose-editor](tools/sprite-pose-editor/README.md) |
 
-From a checkout, on Windows:
+## Quick start
+
+**Requirements:** Python 3.10+, Blender 4.2+ (set `SPRITEMOTION_BLENDER` if it is not found automatically) and
+Git LFS. Client staging and original-sprite reference views also need your own, legally obtained UO client
+(`SPRITEMOTION_UO_SOURCE`). Godot is only needed for the Sprite Pose Editor.
 
 ```powershell
-py -3 -m venv .venvs/spritemotion
-.venvs/spritemotion/Scripts/python.exe -m pip install -e ".[test]"
-.venvs/spritemotion/Scripts/python.exe tools/uo-content/pipeline.py setup --source "<extracted-model-folder>"
-launchers/editor/content-studio.bat
+git clone https://github.com/DatMoshu/SpriteMotion.git
+cd SpriteMotion
+git lfs install; git lfs pull                                              # example GLBs and the body scene
+python tools/worktree-venv/run.py                                          # creates this checkout's environment
+python tools/uo-content/pipeline.py setup --source third_party/UO_Model3D_v13   # installs the body backend
+launchers\editor\workbench.bat cc0-starter                                 # Content Studio + Fit Lab
 ```
 
-Open **http://127.0.0.1:8772**. Choose an equipment type, supply an asset or configure
-a template, then make a preview build before attempting a full build. Review the
-result across actions and directions before staging it for a client/server test.
-Set `SPRITEMOTION_BLENDER` if Blender cannot be found automatically. See the
-[Content Studio guide](tools/uo-content/README.md) for model inputs, configuration,
-outputs and import limitations.
+Content Studio opens at <http://127.0.0.1:8772> and Fit Lab at <http://127.0.0.1:8774>. On Linux and macOS, use
+the `.sh` twin of each launcher, for example `sh launchers/editor/workbench.sh cc0-starter`.
 
-On other platforms, create and activate a Python environment, run
-`python -m pip install -e ".[test]"`, then use the same Python setup command and
-`python tools/uo-content/studio.py`.
+Next steps: the [Installation](https://github.com/DatMoshu/SpriteMotion/wiki/Installation) page covers every
+setting, and the [Workbench quick tour](https://github.com/DatMoshu/SpriteMotion/wiki/Quick-Tour-Workbench) walks
+through a first build.
 
-## Try the CC0 starter equipment
+## Documentation
 
-[Bundled CC0 examples](examples/cc0-starter/README.md) cover all 25 UO layer routes,
-with animated wearables, jewelry source/paperdoll examples and mount guidance.
-After the Python, Blender and local model setup above, run
-`launchers/editor/workbench.bat cc0-starter` on Windows or
-`sh launchers/editor/workbench.sh cc0-starter` on Linux. The workbench prepares the
-starter lab export when needed and starts Studio and Fit Lab.
-See [all launchers](launchers/editor/README.md).
+| Topic | Where |
+|---|---|
+| Installation, quick tour, task guides, gallery, FAQ | [Wiki](https://github.com/DatMoshu/SpriteMotion/wiki) |
+| Fit a slot, render end to end, masking, export to GUO | [docs/guides](docs/guides) |
+| Data contracts (JSON schemas, file formats) | [docs/data_formats.md](docs/data_formats.md), [common/schemas](common/schemas) |
+| Shared Python package (`spritemotion`) | [docs/core-package.md](docs/core-package.md) |
+| Body occlusion and masking rules | [docs/body-occlusion.md](docs/body-occlusion.md) |
+| Using a third-party asset pack | [docs/asset-packs.md](docs/asset-packs.md) |
+| Where generated files are stored | [docs/local-storage.md](docs/local-storage.md) |
+| Every launcher | [launchers/README.md](launchers/README.md) |
 
-## Open Fit Lab
+## Repository layout
 
-Fit Lab needs a prepared asset-pack mapping, item list and Blender export.
-Commercial packs and their pack-specific scripts belong in a private local
-sidecar; they are not supplied by the public repository. Follow the
-[asset-pack setup guide](docs/asset-packs.md) and [Fit Lab export instructions](tools/fit-lab/README.md)
-first, then run:
-
-```bat
-launchers\editor\fit-lab.bat <pack>
+```
+common/            shared Python package, imported as `spritemotion` (schemas, fit rules, storage, transfer)
+games/<game>/      game adapter: extraction, profiles, annotations, equipment slots, outfit lab
+tools/<job>/       one folder per job, each with its own entry point (run.py, studio.py, ...)
+launchers/         .bat/.sh launchers grouped by job: editor/, pipeline/, dev/
+examples/          procedural sample character and the audited CC0 starter equipment (Git LFS)
+third_party/       UO_Model3D v13 (Levy), vendored with permission
+docs/              reference documentation and task guides
+tests/             unit and integration tests
 ```
 
-Open **http://127.0.0.1:8774**. The launcher reuses an existing export; it does not
-prepare an arbitrary folder of raw models automatically. You can also set
-`SPRITEMOTION_FIT_PACK` instead of passing the pack name.
+Generated files (builds, renders, environments) live outside the checkout, under `SPRITEMOTION_WORK_ROOT`.
+See [docs/local-storage.md](docs/local-storage.md).
 
-Live previews help compare fits. Their poke-through measurements are approximate
-and do not reproduce every Blender holdout or push-out rule. Final rendered frames
-and an in-game test are the acceptance checks.
+## What is and is not in this repository
 
-## Published code and ongoing work
+**Included:** source code, web tools, schemas, the UO game adapter, annotations, the vendored UO_Model3D body
+(with original-client data stripped), a procedural sample character, and
+[CC0 starter equipment](examples/cc0-starter/README.md) covering all 25 UO layer routes. Licenses and provenance
+hashes are included.
 
-The instructions above describe the public `main` branch. More recent fitting
-and rendering changes may be on development branches or in
-[open pull requests](https://github.com/DatMoshu/SpriteMotion/pulls).
+**Not included, and never accepted in a pull request:** UO client files, extracted sprites or renders of game art,
+commercial asset packs or their mappings, and generated game content. Licensed packs belong in a private local
+sidecar (`SPRITEMOTION_SIDECAR`). `tests/integration/test_repository.py` enforces these rules.
 
-Fit Lab supports scoped animation/direction corrections, Blender render review,
-body holdouts, front/back depth and independent left/right item offsets.
-A shared Fit Lab inside [GUO](https://github.com/DatMoshu/GodotUO) has been tested
-locally; its distribution and fresh-install onboarding are still in development.
-Do not assume a SpriteMotion checkout installs the GUO integration.
+## Development
 
-## What you download
+```powershell
+launchers\dev\worktree-venv.bat     # once per checkout
+launchers\dev\all-gates.bat         # pytest, outfit-lab unittest, agent-instruction check
+```
 
-**Included:** Python and Blender tools, the web editors, game adapters, schemas,
-annotation data, agent instructions, a redistributable procedural sample and
-audited CC0 starter equipment with licenses and provenance hashes.
-
-**Not included:** UO client files, extracted sprites, the canonical body scene,
-commercial asset packs, private mappings, or generated game content. Work files
-and renders belong under ignored `workspace/` or `outputs/` directories. Supply
-your own permitted inputs; the public code download is not a bundled UO art pack.
-
-To explore the original reconstruction workflow without game assets, use the
-[procedural sample and getting-started guide](docs/getting-started.md). The
-[reconstruction workflow](docs/reconstruction-workflow.md) and
-[annotation format](docs/annotation-format.md) remain documented separately.
-
-## Help wanted: toward UO parity
-
-The tools work; proving that every item looks right in every animation, facing and client is the open part.
-[ROADMAP.md](ROADMAP.md) lists the render acceptance gates, what is already done and where help is wanted:
-acceptance matrices across all 35 actions, rig targets for twist bones and cloth chains, complete-outfit reviews
-and in-game client tests. Setup walkthroughs live in the [wiki](https://github.com/DatMoshu/SpriteMotion/wiki);
-questions go to [Discussions](https://github.com/DatMoshu/SpriteMotion/discussions). Report a pose that does not
-match original equipment with the **Parity gap** issue template, and read [CONTRIBUTING.md](CONTRIBUTING.md)
-before opening a pull request.
+CI runs the source checks and the package build. It cannot certify Blender rendering or in-game behaviour, so a
+pull request that changes fitting or rendering must include render evidence. Read [CONTRIBUTING.md](CONTRIBUTING.md)
+before opening one. `main` is protected and requires the `guard` and `build` checks plus code-owner review.
 
 ## Contributing
 
-Use a branch or fork and submit a pull request. Protected `main` requires the
-`guard` and `build` checks and maintainer code-owner approval; administrators
-retain a bypass. See [CONTRIBUTING.md](CONTRIBUTING.md) for review and content rules,
-[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community standards and [SECURITY.md](SECURITY.md) for
-reporting vulnerabilities.
+The open problem is parity: every item looking right in every action, facing and client. The [roadmap](ROADMAP.md)
+lists the acceptance gates and where help is wanted. Ask questions in
+[Discussions](https://github.com/DatMoshu/SpriteMotion/discussions). Report a pose that does not match original
+equipment with the **Parity gap** issue template. See also [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and
+[SECURITY.md](SECURITY.md).
 
-```powershell
-python -m pytest -q
-python -m unittest discover -s games/ultima-online/outfit-lab -q
-python tools/agents/run.py --check
-```
+## Credits and license
 
-Hosted CI checks the source workflow and package build. It does not certify
-proprietary-model rendering or in-game behavior. Include actual render evidence
-for fitting changes, and keep private artwork and data out of commits.
+- Code, schemas, documentation and annotations: **MIT**, see [LICENSE](LICENSE).
+- UO_Model3D v13 and the contributed `.vd`/gump tools: **Levy**, included with permission. See
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- CC0 starter equipment: [Quaternius](https://quaternius.com/) and [Kenney](https://kenney.nl/), plus original
+  CC0 accessories.
 
-## License
-
-Code, schemas, documentation and annotations: **MIT**, see [LICENSE](LICENSE).
-Third-party software is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-Game names are trademarks of their owners. This project is not affiliated with
-or endorsed by them.
-
-## Large files
-
-Example GLBs live in Git LFS: run `git lfs install` once, then `git lfs pull` after cloning.
+Ultima Online is a trademark of its owner. SpriteMotion is not affiliated with or endorsed by it.

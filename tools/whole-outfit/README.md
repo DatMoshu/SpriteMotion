@@ -18,4 +18,9 @@ python tools/whole-outfit/run.py composite --catalog lab-items.json --work DIR -
   `spritemotion_<story>_<subject>_<kind>_<YYYYMMDD-HHMM>.<ext>`.
 - A frame whose piece touches the canvas edge is left out of the composite (it is clipped) and counted in the table.
 
-The frames come from a game-derived or licensed pack: keep `DIR` and `--out` under the ignored `workspace/`.
+`DIR` and `--out` must be outside the checkout (the tool refuses paths inside it); use a folder under
+`SPRITEMOTION_WORK_ROOT`. Output from a licensed or game-derived pack stays private. The CC0 starter on the vendored
+body is redistributable; the [wiki gallery](https://github.com/DatMoshu/SpriteMotion/wiki/Gallery) shows it.
+
+`--catalog` slot names may be pack slots (`back`, `chest`, ...) or UO layer names (`Cloak`, `Shirt`, ...), as in the
+CC0 starter; both composite in client draw order.
