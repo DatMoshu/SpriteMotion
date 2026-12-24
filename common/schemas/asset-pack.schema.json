@@ -399,6 +399,12 @@
               "canonical"
             ],
             "description": "Held items modelled upright (shaft along +Z, shield face toward -Y): place them in the hand with the UO model's own calibration before the fit offsets."
+          },
+          "outline": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Brightness of the 1-pixel edge; thin items need about 0.85."
           }
         }
       }

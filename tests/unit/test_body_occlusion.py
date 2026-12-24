@@ -14,6 +14,14 @@ def test_side_identity_and_twist_aliases():
     assert occlusion.region('finger_index.R') == 'hand.R'
 
 
+def test_contact_reaches_across_one_joint_only():
+    near = occlusion.joined([('chest', None), ('clavicle.L', 'chest'), ('upper_arm.L', 'clavicle.L'), ('upper_arm_twist.L', 'upper_arm.L'),
+                             ('forearm.L', 'upper_arm.L'), ('hand.L', 'forearm.L')])
+    assert near['clavicle.L'] == {'chest', 'upper_arm.L'}
+    assert near['upper_arm.L'] == {'clavicle.L', 'forearm.L'}
+    assert 'chest' not in near['forearm.L'] | near['hand.L']
+
+
 def test_full_body_depth_and_contact_limit():
     # Visible, torso occlusion, own-surface penetration, own far side,
     # opposite arm, uncovered background, exact tolerance boundary.

@@ -2,7 +2,7 @@
 
 The occluder is a pristine animated body, independent of hide-body geometry.
 Only the nearest garment surface can claim a contact exemption, and only
-against the same anatomical region within the configured penetration depth.
+against the same anatomical region, or the one across a joint, within the configured penetration depth.
 """
 import numpy as np
 
@@ -32,6 +32,18 @@ def triangle_regions(obj):
     return np.asarray(result)
 
 
+def joined(bones):
+    """{region: regions one joint away} from (name, parent name) pairs. A sleeve bends at the shoulder a little apart
+    from the skin under it, so the nearest cloth may belong to the neighbouring bone. Two joints away stays strict:
+    a hand or forearm in front of the chest still hides it."""
+    result = {}
+    for name, parent in bones:
+        a, b = region(name), region(parent) if parent else ''
+        if b and a != b:
+            result.setdefault(a, set()).add(b); result.setdefault(b, set()).add(a)
+    return result
+
+
 def blocked_pixels(body_depth, item_depth, margin, contacts=(), tolerance=0.0):
     """A contact is a pair of depth maps for ONE matching body/item region.
 
@@ -48,6 +60,8 @@ def blocked_pixels(body_depth, item_depth, margin, contacts=(), tolerance=0.0):
 
 
 class BodyHoldout:
+    neighbours = {}
+
     def __init__(self, body, pristine_mesh, objects):
         import bpy
         self.body = body.copy()
@@ -57,6 +71,8 @@ class BodyHoldout:
         self.body.hide_render = True
         self.body_regions = triangle_regions(self.body)
         self.items = [(obj, triangle_regions(obj)) for obj in objects]
+        rig = body.find_armature()
+        if rig: self.neighbours = joined((b.name, b.parent.name if b.parent else None) for b in rig.data.bones)
         self.mode = 'clothing'
         self.tolerance = 0.0
 
@@ -87,7 +103,8 @@ class BodyHoldout:
             if self.mode != 'clothing' or self.tolerance <= margin:
                 return
             for name in sorted(set(self.body_regions) - {''}):
-                matching = [(obj, labels == name) for obj, labels in visible if np.any(labels == name)]
+                near = [name, *self.neighbours.get(name, ())]
+                matching = [(obj, np.isin(labels, near)) for obj, labels in visible if np.isin(labels, near).any()]
                 if not matching:
                     continue
                 _, own_body = raster([self.body], self.body_regions == name)

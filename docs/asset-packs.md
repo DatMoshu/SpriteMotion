@@ -69,6 +69,7 @@ One entry per part **type** (a helmet type, a left-hand type, and so on):
 | `place` | `canonical` puts a sword, shield or other held item into the hand with the model's own placement, so grip and angle match the original frames. The model stands upright with the grip down. |
 | `offset` | Rest-pose offset in metres, applied before binding (for example helmet crown clearance) |
 | `surface_clearance` | Optional rest-pose clearance in metres for close-fitting shells. Vertices within 5 cm of the body that penetrate its surface are projected outward before binding. Does not replace joint alignment or pose-time collision checks. |
+| `outline` | Optional brightness of the 1-pixel edge, 0 to 1 (unset: matched to the client's items, about 0.38). Thin items such as blades are all edge and need about 0.85, or they turn black. |
 | `rotate`, `scale` | Rest-pose rotation (degrees, XYZ about the item centre) and uniform scale |
 | `depth_scale` | Front-to-back multiplier on Blender Y about the item centre, before rotation. Defaults to 1; changes depth without changing width or height. Saved slot values replace the mapping default; scoped corrections multiply it. |
 | `hide_body` | `{enabled, outward, inward}`: CC4-style hiding of body faces under the part (metres along each face normal, rest pose), so the body cannot poke through or hold out holes in the sprite |

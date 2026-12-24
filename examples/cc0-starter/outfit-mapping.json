@@ -433,7 +433,8 @@
         "inward": 0.01
       },
       "space": "target",
-      "place": "canonical"
+      "place": "canonical",
+      "outline": 0.85
     },
     {
       "code": "shield-round",
@@ -490,7 +491,7 @@
       "hide_body": {
         "enabled": true,
         "outward": 0.02,
-        "inward": 0.01
+        "inward": 0.045
       },
       "space": "target",
       "surface_clearance": 0.012
@@ -749,7 +750,7 @@
       "hide_body": {
         "enabled": true,
         "outward": 0.02,
-        "inward": 0.01
+        "inward": 0.045
       },
       "space": "target"
     },

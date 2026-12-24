@@ -294,14 +294,16 @@ def cap():
 
 
 def sword():
-    """Upright: grip at the bottom, blade along +Z, edges along X."""
+    """Upright: grip at the bottom, blade along +Z, edges along X. One sprite pixel is 28 mm: thinner than that, the blade
+    breaks into dots when it is seen edge-on."""
     def plate(half_x, half_y, z0, z1, tip=0.):
-        v = [(-half_x, 0, z0), (0, -half_y, z0), (half_x, 0, z0), (0, half_y, z0), (-half_x*.8, 0, z1), (0, -half_y, z1), (half_x*.8, 0, z1), (0, half_y, z1)]
-        f = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (3, 2, 1, 0)]
-        if tip: v.append((0, 0, z1+tip)); f += [(4, 5, 8), (5, 6, 8), (6, 7, 8), (7, 4, 8)]
-        else: f.append((4, 5, 6, 7))
+        ring = [(-1, 0), (-.5, -1), (.5, -1), (1, 0), (.5, 1), (-.5, 1)]          # flat faces, bevelled edges
+        v = [(x*half_x*k, y*half_y, z) for z, k in ((z0, 1), (z1, .8)) for x, y in ring]
+        f = [(i, (i+1) % 6, 6+(i+1) % 6, 6+i) for i in range(6)] + [(5, 4, 3, 2, 1, 0)]
+        if tip: v.append((0, 0, z1+tip)); f += [(6+i, 6+(i+1) % 6, 12) for i in range(6)]
+        else: f.append((6, 7, 8, 9, 10, 11))
         return [Vector(p) for p in v], f
-    blade = finish(new_object('Blade', *plate(.034, .012, .2, .86, .1)), lambda p: 'steel' if p.x < 0 else 'steel dark')
+    blade = finish(new_object('Blade', *plate(.034, .017, .2, .86, .1)), lambda p: 'steel' if p.x < 0 else 'steel dark')
     for face in blade.data.polygons: face.use_smooth = False
     guard = finish(new_object('Guard', *loft([((-.115, 0, .19), (1, 0, 0), .018, .02, .02), ((0, 0, .185), (1, 0, 0), .022, .024, .024), ((.115, 0, .19), (1, 0, 0), .018, .02, .02)], 10)), 'brass')
     grip = finish(new_object('Grip', *loft([((0, 0, .04), (0, 0, 1), .018, .018, .018), ((0, 0, .18), (0, 0, 1), .02, .018, .018)], 10)), 'belt')

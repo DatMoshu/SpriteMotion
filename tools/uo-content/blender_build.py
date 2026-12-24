@@ -458,6 +458,8 @@ if spec.get('cloth_sim') and part in ('robe', 'skirt'):
     print('cloth_sim: %d actions in %.0f s -> %s' % (len(sim_acts), time.time() - t0, job / 'cloth_sim.npz'), flush=True)
 module_spec=importlib.util.spec_from_file_location('external_vd_writer',backend/'pipeline/uo_vd_writer.py')
 writer=importlib.util.module_from_spec(module_spec); module_spec.loader.exec_module(writer)
+# A blade one or two pixels wide is all edge: the usual dark outline would leave it black (mapping field `outline`).
+if spec.get('pack_mapping') and pack_part.get('outline') is not None: bpy.context.scene['uo_outline'] = float(pack_part['outline'])
 block_fit = BlockFit(spec,rig,body,objects,mapping_fit,initial_fit,fit_center,extra_fit)
 execute_external('render_uo_layer.py', {
     'ONLY':[a.name for a in acts if int(a['uo_action']) in spec['actions']],

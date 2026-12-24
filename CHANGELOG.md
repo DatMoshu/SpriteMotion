@@ -12,6 +12,8 @@
   match the model.
 - The starter clothing, armour, hair, sword and round shield are new CC0 pieces made for the UO body; a cap is added.
   `starter-sword.glb` and `starter-shield.glb` are replaced by `traveller-sword.glb` and `traveller-shield.glb`.
+- Clothing covers skin across the neighbouring joint too, so a bent shoulder no longer shows bare patches through a shirt.
+- Pack parts can set `outline`; thin blades keep their colour instead of turning black.
 - Small-hole filling and crumb removal in the sprite clean-up are on again (they were set to 0).
 - Item reviews show the model's rendered body when there are no original client frames.
 
