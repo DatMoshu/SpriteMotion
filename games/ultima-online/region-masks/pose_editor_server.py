@@ -74,6 +74,7 @@ class Handler(SimpleHTTPRequestHandler):
         if source:
             raw=(SOURCE/source).read_bytes();self.send_response(200);self.send_header('Content-Type',{'html':'text/html','js':'text/javascript','css':'text/css'}[source.rsplit('.',1)[1]]);self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw);return
         return super().do_GET()
+    @local_guard.reads_body
     def do_POST(self):
         if not self.local(post=True):return self.send_json({'error':'Local requests only.'},403)
         if self.path not in ('/api/save','/api/bake'):return self.send_json({'error':'Unknown route'},404)

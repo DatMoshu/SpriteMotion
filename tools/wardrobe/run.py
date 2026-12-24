@@ -74,6 +74,7 @@ def handler(wardrobe):
             if path[1:] in SHARED: return self.file(SHARED[path[1:]].parent, path[1:])
             self.file(HERE/'web', path.lstrip('/') or 'index.html')
 
+        @local_guard.reads_body
         def do_POST(self): self.guarded(self.post, require_origin=True)
 
         def post(self):

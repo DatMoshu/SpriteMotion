@@ -71,6 +71,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply({'error':'Not found'},404)
         return super().do_GET()
 
+    @local_guard.reads_body
     def do_POST(self):
         if not self.local(): return self.reply({'error':'Local requests only.'},403)
         if self.headers.get('Content-Type','').split(';')[0]!='application/json':

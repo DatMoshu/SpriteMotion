@@ -40,7 +40,10 @@ const figure = new THREE.Group(); view.scene.add(figure);
 const controls = new OrbitControls(view.cam, $('view')); controls.enablePan = false; controls.minZoom = .6; controls.maxZoom = 6;
 const GAME = [176, 160], target = new THREE.WebGLRenderTarget(...GAME), pixels = new Uint8Array(GAME[0] * GAME[1] * 4);
 target.texture.colorSpace = THREE.SRGBColorSpace;
+// The build lets clothing sit up to a few centimetres inside the body part it covers. The same allowance here: the body's
+// depth is moved 4 cm away from the viewer (orthographic cameras, near .01 and far 100).
 const DEPTH = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+DEPTH.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n gl_Position.z += .0008;'); };
 let body, bodyMesh, skinMaterial, mixer, clips = {};
 
 async function loadPlayer(job) {

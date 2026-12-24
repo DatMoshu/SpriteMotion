@@ -31,6 +31,9 @@ _spec = importlib.util.spec_from_file_location('blender_helper', REPO / 'common'
 _blender = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_blender)
 find_blender = _blender.find_blender
+_spec = importlib.util.spec_from_file_location('local_guard', REPO / 'common' / 'local_guard.py')
+local_guard = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(local_guard)
 
 
 def data_dir(pack): return REPO / 'workspace/ultima-online/fit-lab' / pack
@@ -116,6 +119,7 @@ def make_handler(pack, d, store, builds):
             if not self.local(): return self.reply(403, b'{"error":"Local requests only."}')
             return super().do_HEAD()
 
+        @local_guard.reads_body
         def do_POST(self):
             if not self.local(): return self.reply(403, b'{"error":"Local requests only."}')
             path = urlsplit(self.path).path

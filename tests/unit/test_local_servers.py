@@ -87,6 +87,12 @@ def test_editor_post_needs_a_local_origin_and_json(editor):
     assert request(editor, 'POST', '/api/other', origin=good, body='{}')[0] == 404
 
 
+def test_a_refusal_arrives_even_when_the_body_was_not_read(editor):
+    body = '{"x": "' + 'a' * 300_000 + '"}'                       # larger than the socket buffers: an unread one resets the connection
+    for _ in range(10):
+        assert request(editor, 'POST', '/api/save', origin='http://evil.example', body=body)[0] == 403
+
+
 def test_editor_has_no_listing_and_stays_inside_its_folder(editor):
     assert request(editor, 'GET', '/sub/')[0] == 404
     assert request(editor, 'GET', '/')[0] == 404

@@ -1,4 +1,4 @@
-"""Run with Blender --background --factory-startup --python-exit-code 1 --python <this file> -- <UO_Body_0x190.blend>.
+"""Run with Blender --background --factory-startup --python-exit-code 1 --python <this file>.
 
 A garment made for a slimmer body: the bone map's `scale`, `offset` and `girth` size it, then `conform` brings all of it
 out of the skin without tearing. Synthetic shapes only; needs the installed UO model.
@@ -26,7 +26,10 @@ from spritemotion import granny                                          # noqa:
 import glb                                                               # noqa: E402
 import pack_fit                                                          # noqa: E402
 
-bpy.ops.wm.open_mainfile(filepath=sys.argv[sys.argv.index('--')+1], load_ui=False, use_scripts=False)
+model = load('workpaths_check', ROOT/'common/workpaths.py').backend_home()/'model/UO_Body_0x190.blend'
+if not model.is_file():
+    print('SKIP: the UO model is not installed'); sys.exit(0)
+bpy.ops.wm.open_mainfile(filepath=str(model), load_ui=False, use_scripts=False)
 rig, body = bpy.data.objects['UO_Rig'], bpy.data.objects['UO_Body']
 rig.animation_data.action = None; rig.driver_remove('rotation_euler', 2); rig.rotation_euler = (0, 0, 0); rig.data.pose_position = 'REST'; bpy.context.view_layer.update()
 bones = {'Hips': {'role': 'deform', 'target': 'pelvis', 'end': 'Chest', 'keep_orientation': True}, 'Chest': {'role': 'deform', 'target': 'chest', 'end': None, 'keep_orientation': True, 'scale': 1.5, 'offset': [0, .01, 0]}}
