@@ -227,10 +227,11 @@ def belt():
 
 
 def cloak():
-    """One draped sheet with thickness: a collar, over the shoulders, then folds to the calf. Open at the front."""
+    """A collar clasped at the neck, then one sheet down the back that widens to the calf. It stays between the arms: a cape
+    over the shoulders is cut into loose patches by every arm swing, because the client draws it as one flat layer."""
     rows, cols = 34, 61
-    levels = [(0, 1.585, .135, .11, 128), (.07, 1.565, .18, .14, 118), (.16, 1.53, .255, .185, 104), (.26, 1.455, .312, .22, 98), (.4, 1.27, .322, .24, 95),
-              (.6, .98, .325, .255, 92), (.8, .67, .345, .285, 86), (1., .36, .37, .32, 82)]
+    levels = [(0, 1.602, .118, .118, 126), (.07, 1.575, .165, .138, 114), (.15, 1.535, .205, .168, 88), (.24, 1.455, .222, .19, 70), (.4, 1.27, .235, .205, 64),
+              (.6, .98, .27, .232, 62), (.8, .67, .32, .268, 62), (1., .36, .375, .312, 62)]
     verts = []
     for r in range(rows):
         t = r/(rows-1); k = next(i for i in range(len(levels)-1) if t <= levels[i+1][0]+1e-9); a, b = levels[k], levels[k+1]
@@ -244,7 +245,7 @@ def cloak():
     for i, face in enumerate(ob.data.polygons):
         r, c = divmod(i, cols-1); face.material_index = int(r >= rows-3 or r < 2); face.use_smooth = True
     modify(ob, 'SOLIDIFY', thickness=.012, offset=0)
-    clasps = [finish(new_object('Clasp', *ball((s*.185, -.115, 1.55), (.034, .03, .034), 12, 8)), 'brass') for s in (1, -1)]
+    clasps = [finish(new_object('Clasp', *ball((s*.128, -.092, 1.578), (.03, .028, .03), 12, 8)), 'brass') for s in (1, -1)]
     return [ob, *clasps]
 
 

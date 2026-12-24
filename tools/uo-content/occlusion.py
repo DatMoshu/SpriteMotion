@@ -35,12 +35,15 @@ def triangle_regions(obj):
 def joined(bones):
     """{region: regions one joint away} from (name, parent name) pairs. A sleeve bends at the shoulder a little apart
     from the skin under it, so the nearest cloth may belong to the neighbouring bone. Two joints away stays strict:
-    a hand or forearm in front of the chest still hides it."""
+    a hand or forearm in front of the chest still hides it. The collarbone only slides under the shoulder, so chest and
+    upper arm count as neighbours: with a raised arm the back of a shirt lies right over the shoulder's skin."""
     result = {}
     for name, parent in bones:
         a, b = region(name), region(parent) if parent else ''
         if b and a != b:
             result.setdefault(a, set()).add(b); result.setdefault(b, set()).add(a)
+    for sliding in [r for r in result if r.partition('.')[0] == 'clavicle']:
+        for near in result[sliding]: result[near] = result[near] | (result[sliding] - {near})
     return result
 
 
@@ -57,6 +60,34 @@ def blocked_pixels(body_depth, item_depth, margin, contacts=(), tolerance=0.0):
                         & np.isclose(own_item, item_depth, rtol=0, atol=1e-6))
         allowance[same_surface] = max(margin, tolerance)
     return np.isfinite(body_depth) & (body_depth + allowance < item_depth)
+
+
+PINHOLE = 24     # native sprite pixels; a larger opening is a real one
+OPEN = ('head', 'neck', 'hand', '')   # skin that is meant to show in front of cloth
+
+
+def pinholes(blocked, seen, skin, limit):
+    """Blocked spots of at most `limit` pixels with visible garment all the way round, where only covered skin shows.
+
+    A bent shoulder or heel can push right through its cloth. The gap reads as a hole in the garment, not as a body
+    part in front of it. A spot that reaches the garment's outline, or shows a hand, head or neck, stays cut.
+    """
+    height, width = blocked.shape
+    todo, result = blocked & seen, np.zeros_like(blocked)
+    for start in zip(*np.nonzero(todo)):
+        if not todo[start]: continue
+        todo[start] = False
+        spot, queue, enclosed = [start], [start], True
+        while queue:
+            y, x = queue.pop()
+            for ny, nx in ((y-1, x), (y+1, x), (y, x-1), (y, x+1)):
+                if not (0 <= ny < height and 0 <= nx < width) or not seen[ny, nx]: enclosed = False
+                elif todo[ny, nx]:
+                    todo[ny, nx] = False; spot.append((ny, nx)); queue.append((ny, nx))
+        if enclosed and len(spot) <= limit:
+            ys, xs = np.transpose(spot)
+            if skin[ys, xs].all(): result[ys, xs] = True
+    return result
 
 
 class BodyHoldout:
@@ -115,6 +146,11 @@ class BodyHoldout:
                 yield own_body, own_item
 
         blocked = blocked_pixels(body_depth, item_depth, margin, contacts(), self.tolerance)
+        if self.mode == 'clothing' and self.tolerance > margin and blocked.any():
+            covered = np.array([r.partition('.')[0] not in OPEN for r in self.body_regions])
+            _, skin_depth = raster([self.body], covered)
+            skin = np.isfinite(skin_depth) & np.isclose(skin_depth, body_depth, rtol=0, atol=1e-6)
+            blocked &= ~pinholes(blocked, seen, skin, PINHOLE*(blocked.shape[0]/256)**2)
         hold = free.copy()
         hold[blocked] = 0
         return hold, coverage

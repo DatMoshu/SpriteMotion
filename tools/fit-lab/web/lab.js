@@ -296,7 +296,7 @@ function bodyIndex(hidden, under) {         // under: only limb/head faces lying
 }
 function updateBody() {
   const hidden = new Set();
-  for (const id of [...state.shown, ...Outfit.measuredKept(outfit, state.slot)]) { const it = items.get(id); if (it) for (const t of hiddenFor(it)) hidden.add(t); }
+  for (const id of [...state.shown, ...Outfit.keptIds(outfit, state.slot)]) { const it = items.get(id); if (it) for (const t of hiddenFor(it)) hidden.add(t); }
   bodyMesh.geometry.setIndex(bodyIndex(hidden, null));
   const over = []; for (const t of hidden) over.push(bodyTris[3 * t], bodyTris[3 * t + 1], bodyTris[3 * t + 2]);
   hiddenOverlay.geometry.setIndex(over); hiddenOverlay.visible = $('showHidden').checked;

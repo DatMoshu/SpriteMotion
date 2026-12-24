@@ -41,5 +41,5 @@ export function keptIds(outfit, editedSlot) {
   if (!outfit.show) return [];
   return Object.entries(outfit.worn).filter(([slot]) => slot !== editedSlot).map(([, id]) => id);
 }
-// Kept items whose hidden faces count for body hiding and Measure slot.
+// Kept items whose hidden faces count for Measure slot (the 3D view always hides the body under every shown item).
 export function measuredKept(outfit, editedSlot) { return outfit.measure_outfit ? keptIds(outfit, editedSlot) : []; }

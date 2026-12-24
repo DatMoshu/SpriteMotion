@@ -122,3 +122,13 @@ def test_shared_guard():
     assert not guard.is_local({'Host': '127.0.0.1:1'}, 1, require_origin=True)
     assert guard.is_local({'Host': 'localhost:1', 'Origin': 'http://localhost:1'}, 1, require_origin=True)
     assert not guard.is_local({'Host': '127.0.0.1:2'}, 1)
+
+
+def test_studio_number_fields_accept_their_defaults_and_any_fit():
+    """A field whose own value breaks its step rule makes the browser block every build without a message."""
+    import re
+    page = (Path(__file__).resolve().parents[2]/'tools/uo-content/index.html').read_text(encoding='utf-8')
+    fields = [dict(re.findall(r'([\w-]+)="([^"]*)"', tag)) for tag in re.findall(r'<input[^>]*type="number"[^>]*>', page)]
+    assert {'scale', 'rotate_x', 'offset_x'} <= {f['id'] for f in fields}
+    for field in fields:
+        if 'value' in field: assert field.get('step') == 'any', field['id']

@@ -13,9 +13,19 @@
 - The starter clothing, armour, hair, sword and round shield are new CC0 pieces made for the UO body; a cap is added.
   `starter-sword.glb` and `starter-shield.glb` are replaced by `traveller-sword.glb` and `traveller-shield.glb`.
 - Clothing covers skin across the neighbouring joint too, so a bent shoulder no longer shows bare patches through a shirt.
+  Pinholes (up to 24 sprite pixels of covered skin with cloth all round) are closed.
+- The starter cloak hangs from the neck between the arms. The old one lay over the shoulders and was cut into patches.
+- Fit Lab: the 3D view hides the body under the whole outfit, not only under the edited slot.
+- Content Studio: **Build item** did nothing, because the browser rejected the default scale. Any scale, turn or offset
+  within the limits is accepted now.
 - Pack parts can set `outline`; thin blades keep their colour instead of turning black.
 - Small-hole filling and crumb removal in the sprite clean-up are on again (they were set to 0).
 - Item reviews show the model's rendered body when there are no original client frames.
+
+### Wardrobe
+- `launchers/editor/wardrobe` opens a folder of `.glb` or Granny `.grn` models: browse, equip on the moving character,
+  resolve slot conflicts, adjust, save and reopen the outfit, export sprites.
+- Pack options `conform`, `girth` and bone `scale`/`offset` fit clothes made for another body to the UO body.
 
 ### Whole-outfit render
 - `add` registers a new item in one command; `preview` shows it on the posed body in seconds and warns about units and

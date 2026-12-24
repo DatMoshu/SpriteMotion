@@ -157,9 +157,8 @@ Rules:
   nothing extra.
 - Kept items render with their saved fit (`resolveFit`, current action and direction), are not selectable from
   the 3D view, and do not appear in the item list, preview cards, A/B or builds.
-- **Body hiding and poke measurement apply only to the edited slot** (the body hides faces under the edited
-  slot's ticked items only, so kept items may show poke-through in the 3D view). **Measure outfit** (Measure tab,
-  off by default) changes that: the 3D body hides faces under every shown item, and **Measure slot** counts each
+- The 3D view hides the body under every shown item, kept or edited. **Poke measurement and builds use the edited slot
+  only.** **Measure outfit** (Measure tab, off by default) changes the measurement: **Measure slot** counts each
   edited-slot item against the body with all kept items' hidden faces removed and adds one row per kept item
   (kept rows have no baseline until measured once with the option on). Turning it off drops the kept rows.
 - Slot preview cards stay per item (solo renders). Outfit compositing in previews is out of scope for now.

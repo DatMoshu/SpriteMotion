@@ -77,7 +77,7 @@ One entry per part **type** (a helmet type, a left-hand type, and so on):
 | `outline` | Optional brightness of the 1-pixel edge, 0 to 1 (unset: matched to the client's items, about 0.38). Thin items such as blades are all edge and need about 0.85, or they turn black. |
 | `rotate`, `scale` | Rest-pose rotation (degrees, XYZ about the item centre) and uniform scale |
 | `depth_scale` | Front-to-back multiplier on Blender Y about the item centre, before rotation. Defaults to 1; changes depth without changing width or height. Saved slot values replace the mapping default; scoped corrections multiply it. |
-| `hide_body` | `{enabled, outward, inward}`: CC4-style hiding of body faces under the part (metres along each face normal, rest pose), so the body cannot poke through or hold out holes in the sprite |
+| `hide_body` | `{enabled, outward, inward}`: CC4-style hiding of body faces under the part (metres along each face normal, rest pose), so the body cannot poke through or hold out holes in the sprite. `inward` is also how far the item may sit inside its own body region without being cut. Pinholes of up to 24 sprite pixels with visible cloth all round are closed; hands, head and neck always cut |
 | `weighted_bones` | Bones the pack's parts of this type are weighted to (sampled) |
 
 `uncovered_layers` lists the game's animated layers that the pack has no source for.

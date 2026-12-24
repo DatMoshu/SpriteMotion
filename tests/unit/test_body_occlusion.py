@@ -14,11 +14,11 @@ def test_side_identity_and_twist_aliases():
     assert occlusion.region('finger_index.R') == 'hand.R'
 
 
-def test_contact_reaches_across_one_joint_only():
+def test_contact_reaches_across_one_joint_and_over_the_collarbone():
     near = occlusion.joined([('chest', None), ('clavicle.L', 'chest'), ('upper_arm.L', 'clavicle.L'), ('upper_arm_twist.L', 'upper_arm.L'),
                              ('forearm.L', 'upper_arm.L'), ('hand.L', 'forearm.L')])
     assert near['clavicle.L'] == {'chest', 'upper_arm.L'}
-    assert near['upper_arm.L'] == {'clavicle.L', 'forearm.L'}
+    assert near['upper_arm.L'] == {'clavicle.L', 'forearm.L', 'chest'}
     assert 'chest' not in near['forearm.L'] | near['hand.L']
 
 
@@ -71,3 +71,14 @@ def test_render_masks_color_without_drawing_body_and_none_is_unchanged():
     holdout.configure('none', {})
     result, _ = holdout.render(env, original, .01)
     np.testing.assert_array_equal(result, original)
+
+
+def test_only_small_enclosed_spots_of_covered_skin_are_closed():
+    seen = np.zeros((12, 20), bool); seen[1:11, 1:19] = True
+    blocked = np.zeros_like(seen); skin = np.ones_like(seen)
+    blocked[3:5, 3:5] = True                          # a pinhole
+    blocked[1:3, 8:10] = True                         # reaches the outline
+    blocked[6:10, 3:8] = True                         # too large
+    blocked[6:8, 14:16] = True; skin[6, 14] = False   # a hand
+    expected = np.zeros_like(seen); expected[3:5, 3:5] = True
+    assert (occlusion.pinholes(blocked, seen, skin, 6) == expected).all()
