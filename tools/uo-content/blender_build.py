@@ -254,6 +254,8 @@ if spec.get('pack_mapping'):
     import pack_fit
     pack=pack_fit.load_pack(spec['pack_mapping'])
     objects=pack_fit.import_fitted(spec,rig,pack,body)
+    pack_part=next((p for p in pack['parts'] if p['code']==spec.get('pack_part')),{})
+    if pack_part.get('place')=='canonical': pack_fit.place_canonical(objects,pack_part)
     # The mapping's (lab-tuned) part settings are the defaults; explicit job settings add on top.
     fit=next((p for p in pack['parts'] if p['code']==spec.get('pack_part')),{})
     mapping_fit = fit
@@ -349,6 +351,8 @@ if spec.get('mount_source_origin'):
     for ob in objects:
         ob.vertex_groups.clear();ob.vertex_groups.new(name='hand.R').add(list(range(len(ob.data.vertices))),1.,'REPLACE')
     pack_fit.bind(objects,rig,True)
+elif spec.get('pack_mapping') and (initial_fit['bind']=='canonical' or pack_part.get('space')=='target'):   # target-space parts carry no weights of their own
+    pack_fit.bind_canonical(objects,pack_part,backend)
 elif spec.get('pack_mapping'):
     pack_fit.bind(objects,rig,spec.get('rigid',False))
 else:
@@ -460,7 +464,9 @@ execute_external('render_uo_layer.py', {
     'OUT_DIR':str(job/'render')+'/', 'VD_FILE':str(job/'%s.vd'),
     'ANCHOR':(128,192),
     'BODY_GAP':0.0 if spec.get('rigid') or part in ('helm','weapon','weapon1h','axe2h','polearm','shield','bow','quiver') else .006,
-    'DESPECKLE':0, 'FILL_HOLES':0, 'MIN_PIECE':0,
+    # Skin showing through a gap of up to 4 px inside an item is filled (the renderer's own default) and 1-2 px crumbs are
+    # dropped: at UO size both read as dirt. A torn garment keeps its rips with the scene property uo_fill_holes = 0.
+    'DESPECKLE':0, 'FILL_HOLES':4, 'MIN_PIECE':3,
 }, {'writer':writer, '_fit_pose':block_fit,
     '_selected_blocks':set(map(tuple,spec['blocks'])) if 'blocks' in spec else None})
 report['fit_blocks'] = block_fit.report

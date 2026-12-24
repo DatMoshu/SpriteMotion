@@ -416,7 +416,7 @@ function buildPanels() {
   slider(fit, 'Scale', f.scale * 100, 80, 125, 1, '%', v => { part().scale = v / 100; changed(); });
   slider(fit, 'Front/back depth', f.depth_scale * 100, 50, 250, 1, '%', v => { part().depth_scale = v / 100; changed(); });
   const bind = document.createElement('label');
-  bind.innerHTML = `Binding <select><option value="skinned">skinned (deforms)</option><option value="rigid">rigid (follows one bone)</option></select>`;
+  bind.innerHTML = `Binding <select><option value="skinned">skinned (deforms)</option><option value="rigid">rigid (follows one bone)</option><option value="canonical">canonical (UO model binder)</option></select>`;
   bind.querySelector('select').value = f.bind; bind.querySelector('select').onchange = e => { part().bind = e.target.value; changed(); record('Binding'); };
   fit.appendChild(bind);
   const sub = document.createElement('p'); sub.className = 'hint'; sub.textContent = `This item only (${info.id}):`; fit.appendChild(sub);

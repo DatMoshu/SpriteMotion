@@ -36,7 +36,7 @@ def validate(data):
                 elif key in ('scale', 'depth_scale'):
                     valid = number(value) and value > 0
                 elif key == 'bind':
-                    valid = value in ('skinned', 'rigid')
+                    valid = value in ('skinned', 'rigid', 'canonical')
                 elif key == 'occlusion':
                     valid = value in ('clothing', 'body', 'none')
                 else:

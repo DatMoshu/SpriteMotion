@@ -5,7 +5,8 @@ from pathlib import Path
 import bpy
 
 args = sys.argv[sys.argv.index('--')+1:]
-backend, out, only = Path(args[0]), args[1], args[2].split(',')
+backend, out, ids = Path(args[0]), args[1], {int(a) for a in args[2].split(',')}
+only = [a.name for a in bpy.data.actions if 'uo_action' in a and int(a['uo_action']) in ids]
 path = backend/'pipeline'/'render_uo_layer.py'
 tree = ast.parse(path.read_text(encoding='utf-8'))
 overrides = {'LAYER': 'body', 'ONLY': only, 'OUT_DIR': out, 'WRITE_VD': False, 'ANCHOR': (128, 192)}

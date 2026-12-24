@@ -314,8 +314,10 @@
           "bind": {
             "enum": [
               "skinned",
-              "rigid"
-            ]
+              "rigid",
+              "canonical"
+            ],
+            "description": "skinned: the pack's own weights; rigid: the dominant bone; canonical: the UO model's own binder (weights from the skin under each vertex, hair and hats rigid on the head, cloaks and robes with cloth motion, weapons and shields on their calibrated bones)."
           },
           "offset": {
             "$ref": "#/$defs/vec3",
@@ -380,6 +382,23 @@
             "type": "number",
             "exclusiveMinimum": 0,
             "description": "Front-to-back multiplier along rest-pose Blender Y about the item center, before rotation; width and height are unchanged."
+          },
+          "bind_part": {
+            "type": "string",
+            "description": "PART for the model's binder when bind is canonical and it differs from studio_part (hair, beard, neck, belt, hood, torso, shoulders)."
+          },
+          "space": {
+            "enum": [
+              "source",
+              "target"
+            ],
+            "description": "source (default): the bone map fits the part onto the rig. target: the part is modelled directly on the target rig's rest pose (metres, Z up, facing -Y) and needs no skeleton."
+          },
+          "place": {
+            "enum": [
+              "canonical"
+            ],
+            "description": "Held items modelled upright (shaft along +Z, shield face toward -Y): place them in the hand with the UO model's own calibration before the fit offsets."
           }
         }
       }

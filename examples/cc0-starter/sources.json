@@ -1,18 +1,15 @@
 {
   "boots.glb": {
-    "sha256": "99aa5c436c000575d87046591634f2f4f61d42b98a3ec42afc860121f5f4779c",
-    "source": "Male_Ranger_Feet_Boots.fbx",
-    "source_sha256": "e60d0f0eae8a9791dce407767991cc3b759f2f7660cd8eae5018e61f11e1aaef"
+    "sha256": "fb35a2d512edf4b92bba265f920e2b31077f5cc2130062cf6bcf3e39af7785c2",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "pants.glb": {
-    "sha256": "fd23e5dd1638328234aa1964c3646b105a42c74bfb43246463f5c4639db45a2a",
-    "source": "Male_Peasant_Legs.fbx",
-    "source_sha256": "547c90e8c7440cc149ebc5164ec0fda2cf2be0470cdf53816401545be0337abd"
+    "sha256": "6cbec4cf6d9e47941822267455289cbb90077cd5624a221f183b014bcfa6f0e4",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "shirt.glb": {
-    "sha256": "111d69e533431a06f653b6c2f494390c9d3a122661cc256f6f4a1a5e5a9bf52f",
-    "source": "Male_Peasant_Body.fbx",
-    "source_sha256": "d875b268f63ddf884257a6f7c7a8c20b48f3aafa30363755a6115963b1a17349"
+    "sha256": "5f9e40b3e8acb7275e03efec468b698c086c79b39256ee4788a95804c89aecaa",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "hood.glb": {
     "sha256": "fb09ae4e5e4c712c0c86c296290c396eebad7166faf6c70b48389a0fd38a5264",
@@ -20,74 +17,60 @@
     "source_sha256": "c8b6f4e01b569176a5d91a7255bfc0eb45e83529b7e97eb4640c75db25f847f2"
   },
   "chest.glb": {
-    "sha256": "453c3749e18eea67ce9a8a65034e01064455ef8ecc56b81a0ec743f695ae3bef",
-    "source": "Male_Ranger_Body.fbx",
-    "source_sha256": "9f5b7866170daa1d32a4652c0574188379d93b9889792e13edb3f2492fed444c"
+    "sha256": "82cd681396e65f22e45ada139e24ea3818a9c3c0525b4eea7bc59327e3241d19",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "tunic.glb": {
-    "sha256": "111d69e533431a06f653b6c2f494390c9d3a122661cc256f6f4a1a5e5a9bf52f",
-    "source": "Male_Peasant_Body.fbx",
-    "source_sha256": "d875b268f63ddf884257a6f7c7a8c20b48f3aafa30363755a6115963b1a17349"
+    "sha256": "185ebbe1e110029cb7eb3cedb6d8d5e3f2664aad077943c135625541d15fcae4",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "arms.glb": {
-    "sha256": "baed4beb8e103190635332b5217505a6ee9f4c624db9e3391863a0c6e76eaa9b",
-    "source": "Male_Ranger_Arms.fbx",
-    "source_sha256": "1f8171fa29e8ad0d4290f2d9c7d99b6dead8a79987140db3b220c3b62ee8cd0b"
+    "sha256": "83449a72e1ddb2b14d64c0614e11b2005b21750921f699b2d0f3643fc00a5789",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "leg-armor.glb": {
-    "sha256": "0dcfcd172650be25ef934a5a3f8b9d905b5709321efa1f19f33832bd257cbce6",
-    "source": "Male_Ranger_Legs.fbx",
-    "source_sha256": "f1e30b2e4210086496ab2e18d107d4c163c8bde7ce72b10cd309cf5125540f63"
+    "sha256": "150129178029f3c6d31efe4383e000604cc91ac1fe3768fa8926adc20b664af5",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "gorget.glb": {
-    "sha256": "730ca2fd8c38a452b7805295b9ede7067718dfa8e67a3fe7dd42df13ee7724ff",
-    "source": "Original primitive geometry; CC0 Quaternius rig",
-    "source_sha256": "1f8171fa29e8ad0d4290f2d9c7d99b6dead8a79987140db3b220c3b62ee8cd0b"
+    "sha256": "41573d96eeac6b5b563259b09e826a42905d72ccf673a7b9e8e18270cfa7a42c",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "hair.glb": {
-    "sha256": "d2e1776c473500ae1c4b807b1df150268c1f90c202821758949228f46adbf260",
-    "source": "Original primitive geometry; CC0 Quaternius rig",
-    "source_sha256": "1f8171fa29e8ad0d4290f2d9c7d99b6dead8a79987140db3b220c3b62ee8cd0b"
+    "sha256": "4c8ed6fef4efdb2c30caffe1f8975afede82e2adb8f13241e8becd27c4260a5b",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "belt.glb": {
-    "sha256": "4b80d09ed278fecd84776a58d6b426941a6a79a920d90e670e19af3c89ad6649",
-    "source": "Original primitive geometry; CC0 Quaternius rig",
-    "source_sha256": "1f8171fa29e8ad0d4290f2d9c7d99b6dead8a79987140db3b220c3b62ee8cd0b"
+    "sha256": "103fe05e94207f2efecad809a8199df12944e26ae4b952a26b9a5d188555ef4f",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "mask.glb": {
-    "sha256": "9f91b4bf9e907b4c4d4535cda84b41649e0e0cfc711b7466b625b87eab78ca1f",
-    "source": "Original primitive geometry; CC0 Quaternius rig",
-    "source_sha256": "1f8171fa29e8ad0d4290f2d9c7d99b6dead8a79987140db3b220c3b62ee8cd0b"
+    "sha256": "bc9a0130b731231e006b51d1388cf94d0db11413e37785d4c80f30392acb890b",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "beard.glb": {
-    "sha256": "8d928e0e3b1ce2791c55fb5b9e8c91753903682ab5289a653d956ee043103e7e",
-    "source": "Original primitive geometry; CC0 Quaternius rig",
-    "source_sha256": "1f8171fa29e8ad0d4290f2d9c7d99b6dead8a79987140db3b220c3b62ee8cd0b"
+    "sha256": "846c31d65e32057d48f65cad024160b2a1d263effe747580a524d799cd9c0d07",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "cloak.glb": {
-    "sha256": "7ead79dea2710d0efdf0412add38e2099448dbfef4e873184d5ab58794c5b8e7",
-    "source": "Original primitive geometry; CC0 Quaternius rig",
-    "source_sha256": "1f8171fa29e8ad0d4290f2d9c7d99b6dead8a79987140db3b220c3b62ee8cd0b"
+    "sha256": "ebb7357535d1cfe263dd42fd894188fa9265435ee2df839cab2156ce86580ec5",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "backpack.glb": {
-    "sha256": "37ad5992109486d64efcecd4c21cb71edfbdabff97b237642a2ac9e8e21643c4",
-    "source": "Original primitive geometry; CC0 Quaternius rig",
-    "source_sha256": "1f8171fa29e8ad0d4290f2d9c7d99b6dead8a79987140db3b220c3b62ee8cd0b"
+    "sha256": "4b02f64fc499f996ce69bbe05f30d64525bc413ffb8a9c707bd3ccc039ecf654",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "robe.glb": {
-    "sha256": "5402b4ddfa739595319e1b691886149415353ec4ddad9cf4a2191a67e6de0f53",
-    "source": "Original primitive geometry; CC0 Quaternius rig",
-    "source_sha256": "1f8171fa29e8ad0d4290f2d9c7d99b6dead8a79987140db3b220c3b62ee8cd0b"
+    "sha256": "109a188a33d38a02b960b9b3f1c8a04e94d77bded708c5b198f846f0d2779822",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "skirt.glb": {
-    "sha256": "ab8239fb510559d77ee1354f8224b270ee72e1b376c2e27e391d5b5881ccd00b",
-    "source": "Original primitive geometry; CC0 Quaternius rig",
-    "source_sha256": "1f8171fa29e8ad0d4290f2d9c7d99b6dead8a79987140db3b220c3b62ee8cd0b"
+    "sha256": "a805de024109553ccf97661d57e666890770c296099de7c547ad9db2a0a32ff0",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "gloves.glb": {
-    "sha256": "629c7b91ce8ef714dd2fe5da457e7b80be410778a0588ada33e64f01ad228391",
-    "source": "Original primitive geometry; CC0 Quaternius rig",
-    "source_sha256": "1f8171fa29e8ad0d4290f2d9c7d99b6dead8a79987140db3b220c3b62ee8cd0b"
+    "sha256": "3b2b6ab8c59c7dec1c3b3eb4082eb658e5eb5e0c6a0c7b51e3e7cba6e388742d",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   },
   "ring.glb": {
     "sha256": "f64d4aec95adc55d33e3cfaa0be6ff0ec7ddb4a0684edb4cc374b42af35e1798",
@@ -118,5 +101,17 @@
     "sha256": "ef974610f6a8df8a7cf06a852aecec6d36a64dd6845219069606d17a414e884f",
     "source": "Kenney shield-round.glb mounted on CC0 Quaternius rig",
     "source_sha256": "a291d4364b97aa2030ec33321766a7c1b890a9db2372df3f16f05b03a38e8f35"
+  },
+  "cap.glb": {
+    "sha256": "eddd1253f88c64af81b9304ec5442af5fda81b6f3dfff88bf4a3beaa03a4cecf",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
+  },
+  "traveller-sword.glb": {
+    "sha256": "4a1d35fc15c3badc35f798eeddec14d9caa39ce74832323d0816f2ac7aa3e4d2",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
+  },
+  "traveller-shield.glb": {
+    "sha256": "1cb581b06a0117391ee4c7a5f3cfb959ba01abf465b67838b88ac1467786613e",
+    "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"
   }
 }

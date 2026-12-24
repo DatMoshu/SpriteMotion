@@ -7,8 +7,8 @@
       "name": "OneHanded \u2014 weapon sword",
       "layer": 1,
       "kind": "animated",
-      "asset": "starter-sword.glb",
-      "part": "weapon",
+      "asset": "traveller-sword.glb",
+      "part": "weapon1h",
       "mapping": "outfit-mapping.json"
     },
     {
@@ -16,7 +16,7 @@
       "name": "TwoHanded \u2014 shield round",
       "layer": 2,
       "kind": "animated",
-      "asset": "starter-shield.glb",
+      "asset": "traveller-shield.glb",
       "part": "shield",
       "mapping": "outfit-mapping.json"
     },
@@ -53,6 +53,15 @@
       "layer": 6,
       "kind": "animated",
       "asset": "hood.glb",
+      "part": "helm",
+      "mapping": "outfit-mapping.json"
+    },
+    {
+      "id": "cap",
+      "name": "Helm \u2014 cap",
+      "layer": 6,
+      "kind": "animated",
+      "asset": "cap.glb",
       "part": "helm",
       "mapping": "outfit-mapping.json"
     },

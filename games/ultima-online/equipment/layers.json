@@ -5,6 +5,14 @@
  "target_rig": "uo-model3d-v13",
  "description": "Classic UO equipment layers (the Layer enum shared by the client and ServUO/ModernUO). One item per layer per mobile. 'animated' layers have per-action body animations; the others only show on the paperdoll. 'studio_part' is the tools/uo-content fit template; 'rig_bones' are the canonical-rig bones an item on this layer is fitted to; 'regions' are the body-400 region-mask labels it covers.",
  "regions": ["head", "neck", "torso", "upper_arms", "forearms", "hands", "hips", "thighs", "shins", "feet"],
+ "draw_order": {
+  "description": "Back-to-front order in which the classic client draws worn layers over the body, by facing. It is not one fixed list: a cloak is behind everything only when the character faces the viewer (SE). The client never draws the Backpack layer on a character; it sits next to the Cloak here so previews can show it.",
+  "default": ["Shirt", "Pants", "Shoes", "InnerLegs", "InnerTorso", "Ring", "Talisman", "Bracelet", "Face", "Arms", "Gloves", "OuterLegs", "MiddleTorso", "OuterTorso", "Neck", "Hair", "Waist", "FacialHair", "Earrings", "OneHanded", "Cloak", "Backpack", "Helm", "TwoHanded"],
+  "facings": {
+   "N": ["Shirt", "Pants", "Shoes", "InnerLegs", "InnerTorso", "Ring", "Talisman", "Bracelet", "Face", "Arms", "Gloves", "OuterLegs", "MiddleTorso", "OuterTorso", "Neck", "Hair", "Waist", "FacialHair", "Earrings", "OneHanded", "Helm", "TwoHanded", "Cloak", "Backpack"],
+   "SE": ["Cloak", "Backpack", "Shirt", "Pants", "Shoes", "InnerLegs", "InnerTorso", "Ring", "Talisman", "Bracelet", "Face", "Arms", "Gloves", "OuterLegs", "MiddleTorso", "OuterTorso", "Waist", "Neck", "Hair", "FacialHair", "Earrings", "Helm", "OneHanded", "TwoHanded"]
+  }
+ },
  "layers": [
   {"id": 1,  "name": "OneHanded",   "kind": "held", "animated": true,  "studio_part": "weapon", "rig_bones": ["hand.R"], "regions": ["hands"], "examples": ["swords", "maces", "one-handed axes", "staves held in one hand"]},
   {"id": 2,  "name": "TwoHanded",   "kind": "held", "animated": true,  "studio_part": "shield", "rig_bones": ["shield.L", "hand.L"], "regions": ["hands", "forearms"], "examples": ["shields", "bows", "crossbows", "two-handed weapons"], "notes": "Shields and two-handed weapons share this layer, so a mobile can never hold both."},

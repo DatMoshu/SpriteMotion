@@ -4,6 +4,7 @@ The mapping's aligned bones (those with an 'end') carry the fit: each chain is r
 scaled to its length; keep_orientation bones (spine, head) are only moved. Every other bone, including a part's
 dynamic bones, follows its nearest aligned ancestor. Format: docs/asset-packs.md.
 """
+import ast
 import json
 from pathlib import Path
 import bpy
@@ -22,7 +23,42 @@ def source_world(ob):
     return source_world(ob.parent) @ ob.matrix_parent_inverse @ ob.matrix_basis
 
 
+def import_target_space(filename):
+    """Meshes modelled directly on the target rig's rest pose (Blender metres, Z up, facing -Y): flattened to world
+    space with no skeleton. Any armature in the file is ignored; the canonical binder supplies the weights."""
+    before = set(bpy.data.objects)
+    if Path(filename).suffix.lower() in ('.glb', '.gltf'):
+        bpy.ops.import_scene.gltf(filepath=filename)
+    else:
+        bpy.ops.import_scene.fbx(filepath=filename)
+    imported = set(bpy.data.objects)-before
+    shapes = {p.custom_shape for o in imported if o.type == 'ARMATURE' for p in o.pose.bones if p.custom_shape is not None}
+    result = []
+    for ob in [o for o in imported if o.type == 'MESH' and o not in shapes]:
+        if ob.data.shape_keys: ob.shape_key_clear()
+        world = source_world(ob)
+        for v in ob.data.vertices: v.co = world@v.co
+        ob.parent = None; ob.matrix_parent_inverse = Matrix.Identity(4); ob.matrix_world = Matrix.Identity(4)
+        ob.modifiers.clear(); ob.vertex_groups.clear()
+        result.append(ob)
+    for ob in imported:
+        if ob not in result: bpy.data.objects.remove(ob, do_unlink=True)
+    if not result: raise ValueError(f'No mesh found in {Path(filename).name}.')
+    if len(result) > 1:
+        # One item, one mesh: the model's placement and cloth scripts measure each object separately, so a blade and
+        # its guard (or a cloak and its clasp) would otherwise be placed and swung apart.
+        _select(result); bpy.ops.object.join(); result = [bpy.context.view_layer.objects.active]
+    return result
+
+
 def import_fitted(spec, rig, pack, body=None):
+    part = next((p for p in pack.get('parts', []) if p['code'] == spec.get('pack_part')), {})
+    if part.get('space') == 'target':
+        result = [ob for filename in spec['source_files'] for ob in import_target_space(filename)]
+        if part.get('surface_clearance') is not None:
+            if body is None: raise ValueError('surface_clearance requires a rest-pose body mesh')
+            clear_surface(result, body, rig, part['surface_clearance'])
+        return result
     bones = pack['bones']
     aligned = {name: b for name, b in bones.items() if 'end' in b}
     mapping = {name: b['target'] for name, b in aligned.items()}
@@ -108,7 +144,6 @@ def import_fitted(spec, rig, pack, body=None):
     for image in list(bpy.data.images):
         if image.source == 'FILE' and not image.packed_file and image.filepath and not Path(bpy.path.abspath(image.filepath)).exists():
             bpy.data.images.remove(image)
-    part = next((p for p in pack.get('parts', []) if p['code'] == spec.get('pack_part')), {})
     if part.get('surface_clearance') is not None:
         if body is None:
             raise ValueError('surface_clearance requires a rest-pose body mesh')
@@ -128,6 +163,53 @@ def clear_surface(objects, body, rig, clearance):
             if hit is not None and distance <= .05 and (vertex.co - hit).dot(normal) < clearance:
                 vertex.co = hit + normal * clearance
         ob.data.update()
+
+
+def run_script(source, name, overrides):
+    """Run one of the model's own scripts with its top-level settings replaced structurally; the text is never edited."""
+    tree = ast.parse(source)
+    left = dict(overrides)
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) \
+                and node.targets[0].id in left:
+            node.value = ast.parse(repr(left.pop(node.targets[0].id)), mode='eval').body
+    if left: raise ValueError(f'{name} no longer has the settings {sorted(left)}')
+    exec(compile(ast.fix_missing_locations(tree), name, 'exec'), {'__name__': '__main__', '__file__': name})
+
+
+def _select(objects):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objects: o.hide_set(False); o.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+
+
+# studio part -> PART of the model's uo_bind_item.py where the names differ.
+CANONICAL_PART = {'helm': 'hat', 'quiver': 'quiver'}
+
+
+def canonical_part(part):
+    """The model's binder PART for a mapping part: `bind_part`, else its studio part."""
+    return part.get('bind_part') or CANONICAL_PART.get(part['studio_part'], part['studio_part'])
+
+
+def bind_canonical(objects, part, backend):
+    """Bind with UO_Model3D's own binder: weights from the skin under each vertex, hair/hats rigid on the head, cloaks
+    and robes marked for the renderer's cloth motion, weapons and shields on their calibrated bones."""
+    path = Path(backend)/'pipeline/uo_bind_item.py'
+    _select(objects)
+    run_script(path.read_text(encoding='utf-8'), str(path), {'PART': canonical_part(part)})
+
+
+def place_canonical(objects, part):
+    """Put a held item (modelled upright: shaft along +Z, shield face toward -Y) in the hand with the model's calibration."""
+    name = canonical_part(part)
+    if name == 'shield': script, settings = 'uo_place_shield.py', {}
+    elif name in ('weapon1h', 'axe2h', 'polearm', 'bow'): script, settings = 'uo_place_weapon.py', {'PART': name}
+    else: raise ValueError(f"place: canonical needs a shield, weapon1h, axe2h, polearm or bow part, not {name!r}")
+    if script not in bpy.data.texts: raise ValueError(f'The installed UO model has no {script}; run pipeline.py setup again.')
+    _select(objects)
+    run_script(bpy.data.texts[script].as_string(), script, settings)
+    bpy.context.view_layer.update()
 
 
 def bind(objects, rig, rigid=False):

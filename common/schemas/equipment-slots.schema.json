@@ -6,6 +6,9 @@
   "type": "object",
   "required": ["schema", "schema_version", "game", "layers"],
   "additionalProperties": false,
+  "$defs": {
+    "order": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } }
+  },
   "properties": {
     "schema": { "const": "spritemotion.equipment-slots" },
     "schema_version": { "const": 1 },
@@ -13,6 +16,22 @@
     "target_rig": { "type": "string", "description": "Rig whose bone names appear in rig_bones." },
     "description": { "type": "string" },
     "regions": { "type": "array", "items": { "type": "string" } },
+    "draw_order": {
+      "type": "object",
+      "required": ["default"],
+      "additionalProperties": false,
+      "description": "Back-to-front order in which the game draws worn layers over the body.",
+      "properties": {
+        "description": { "type": "string" },
+        "default": { "$ref": "#/$defs/order" },
+        "facings": {
+          "type": "object",
+          "description": "Facings whose order differs from the default.",
+          "propertyNames": { "enum": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] },
+          "additionalProperties": { "$ref": "#/$defs/order" }
+        }
+      }
+    },
     "layers": {
       "type": "array",
       "minItems": 1,
