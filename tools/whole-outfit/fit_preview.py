@@ -30,6 +30,7 @@ pack = pack_fit.load_pack(spec['mapping']); report = {}
 for item in spec['items']:
     part = next(p for p in pack['parts'] if p['code'] == item['part'])
     objects = pack_fit.import_fitted({'source_files': item['files'], 'palette': item.get('palette'), 'pack_part': item['part']}, rig, pack, body)
+    if part.get('conform'): pack_fit.conform(objects, part)
     if part.get('place') == 'canonical': pack_fit.place_canonical(objects, part)
     fit = resolve(spec['adjustments'], part, item)
     corners = np.array([tuple(o.matrix_world @ Vector(c)) for o in objects for c in o.bound_box])

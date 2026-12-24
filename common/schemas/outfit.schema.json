@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Saved Wardrobe outfit",
+  "description": "What a character wears: one item per slot, by file name relative to its library, with its fit. Holds no game data.",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "name",
+    "worn"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "spritemotion.outfit"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "skin": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "worn": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "slot",
+          "source",
+          "file",
+          "title"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "slot": {
+            "type": "string",
+            "description": "Layer name from equipment/layers.json."
+          },
+          "source": {
+            "enum": [
+              "granny",
+              "starter"
+            ],
+            "description": "granny: a file of the user's own 3D client folder. starter: a bundled CC0 item."
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Path relative to the library folder, with forward slashes."
+          },
+          "title": {
+            "type": "string"
+          },
+          "held": {
+            "enum": [
+              "weapon1h",
+              "shield",
+              "polearm",
+              "axe2h",
+              "bow",
+              null
+            ]
+          },
+          "dye": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "description": "Colour multiplied into the grey texture."
+          },
+          "fit": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Manual corrections; each value replaces the automatic one.",
+            "properties": {
+              "offset": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "rotate": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "depth_scale": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

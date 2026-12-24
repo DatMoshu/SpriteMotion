@@ -1,0 +1,95 @@
+/* Wardrobe. Same palette as the Fit Lab: near-black ground, one blue for what is selected or acted on; green, amber and
+   red report state. The character is the largest thing on the page. */
+:root {
+  --ground: #0d0e10; --panel: #141518; --raise: #1a1c20; --line: #2f323a; --line-soft: #25272c;
+  --ink: #e7e8ea; --dim: #a3a5ac; --accent: #7aa2ff; --accent-ink: #0b1226; --accent-soft: #1b2340;
+  --good: #4ade80; --busy: #fbbf24; --bad: #f87171; --r: 8px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; display: grid; gap: 8px; padding: 0 8px 8px; height: 100vh; overflow: hidden;
+  grid-template: 'top top top' 52px 'lib main side' minmax(0, 1fr) / 348px minmax(0, 1fr) 312px;
+  background: var(--ground); color: var(--ink); font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1 { font-size: 16px; } h2 { font-size: 14px; margin: 0 0 4px; } h1, h2 { font-weight: 600; }
+.hint { color: var(--dim); font-size: 12.5px; margin: 4px 0 8px; overflow-wrap: anywhere; }
+.num { font-variant-numeric: tabular-nums; color: var(--dim); min-width: 48px; }
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.row.end { justify-content: flex-end; }
+.gap { flex: 1; }
+
+button, select, input { font: inherit; color: inherit; }
+button, select, input[type=text], input[type=search] { background: var(--raise); border: 1px solid var(--line); border-radius: var(--r); padding: 5px 10px; min-width: 0; }
+button { cursor: pointer; font-weight: 500; white-space: nowrap; }
+button:hover:not(:disabled), select:hover { border-color: #4a4f5a; }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+button.primary:hover:not(:disabled) { background: #93b4ff; }
+button.quiet { background: none; border-color: transparent; color: var(--dim); }
+button.quiet:hover:not(:disabled) { color: var(--ink); background: var(--raise); }
+button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); }
+input[type=range] { accent-color: var(--accent); }
+
+header { grid-area: top; display: flex; align-items: center; gap: 8px; min-width: 0; }
+header .name { display: flex; align-items: center; gap: 8px; margin-left: 12px; color: var(--dim); }
+header .name input { color: var(--ink); width: 180px; }
+#saved { color: var(--dim); font-size: 12.5px; }
+#saved[data-state=dirty] { color: var(--busy); } #saved[data-state=saved] { color: var(--good); }
+#openOutfit { max-width: 170px; }
+
+#library, #side { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; min-height: 0; }
+#library { grid-area: lib; display: flex; flex-direction: column; padding: 12px; }
+#library .row { flex-wrap: nowrap; } #library .row select { flex: 1; }
+#search { width: 100%; }
+#pathRow { display: flex; gap: 6px; margin-top: 6px; } #pathRow input { flex: 1; }
+#scan { height: 3px; background: var(--raise); border-radius: 3px; overflow: hidden; margin-bottom: 8px; } #scan i { display: block; height: 100%; width: 0; background: var(--accent); }
+#grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-content: start; padding: 2px; scrollbar-color: #33363d transparent; }
+.card { border: 1px solid transparent; border-radius: var(--r); background: var(--raise); padding: 0 0 5px; text-align: center; font-size: 12px; line-height: 1.3; cursor: pointer; content-visibility: auto; contain-intrinsic-size: 100px 128px; position: relative; }
+.card:hover { border-color: #4a4f5a; }
+.card[aria-selected=true] { border-color: var(--accent); background: var(--accent-soft); }
+.card .pic { display: grid; place-items: center; aspect-ratio: 1; color: var(--dim); font-size: 11.5px; padding: 6px; }
+.card img { width: 100%; height: 100%; object-fit: contain; }
+.card .cut { color: var(--dim); display: block; font-size: 11.5px; }
+.card.worn::after { content: 'Worn'; position: absolute; top: 5px; left: 5px; background: var(--accent); color: var(--accent-ink); border-radius: 4px; font-size: 11px; font-weight: 600; padding: 0 5px; }
+
+main { grid-area: main; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+#stage { position: relative; flex: 1; min-height: 0; border-radius: 12px; overflow: hidden; background: #15171b; }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#stage canvas:active { cursor: grabbing; }
+#sprite { image-rendering: pixelated; object-fit: contain; cursor: default !important; }
+.modes { position: absolute; top: 10px; left: 10px; display: flex; gap: 4px; }
+#stageNote { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: #000a; border-radius: var(--r); padding: 4px 12px; } #stageNote:empty { display: none; }
+#transport { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; padding: 8px 12px; }
+#transport #frame { flex: 1; min-width: 90px; }
+#play { min-width: 70px; }
+#facings { display: flex; gap: 3px; } #facings button { padding: 5px 8px; min-width: 38px; }
+#results { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px; max-height: 40%; overflow: auto; }
+#results img { image-rendering: pixelated; max-width: 100%; display: block; border-radius: 6px; margin: 6px 0; }
+#results table { border-collapse: collapse; font-size: 12.5px; } #results td, #results th { text-align: left; padding: 2px 14px 2px 0; }
+
+#side { grid-area: side; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 16px; scrollbar-color: #33363d transparent; }
+#big { width: 100%; aspect-ratio: 1; border-radius: var(--r); background: #1b1e23; display: block; margin-bottom: 8px; cursor: grab; touch-action: none; }
+#itemNotes { margin: 0 0 6px; padding: 0; list-style: none; color: var(--busy); font-size: 12.5px; }
+#equip { flex: 1; } #slotPick { color: var(--dim); }
+#worn { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+#worn li { display: flex; align-items: center; background: var(--raise); border: 1px solid transparent; border-radius: var(--r); }
+#worn li.on { border-color: var(--accent); background: var(--accent-soft); }
+#worn li > button:first-child { flex: 1; text-align: left; background: none; border: 0; padding: 6px 10px; overflow: hidden; text-overflow: ellipsis; }
+#worn small { color: var(--dim); display: block; font-size: 12px; } #worn li.missing small { color: var(--bad); }
+.slider { display: grid; grid-template-columns: 82px 1fr 58px; gap: 8px; align-items: center; font-size: 13px; } .slider input { width: 100%; min-width: 0; } .slider output { text-align: right; font-variant-numeric: tabular-nums; color: var(--dim); }
+#dye { width: 40px; height: 28px; padding: 2px; border-radius: 6px; border: 1px solid var(--line); background: var(--raise); vertical-align: middle; }
+
+dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 18px; width: min(440px, 92vw); } dialog::backdrop { background: #000a; }
+fieldset { border: 0; padding: 0; margin: 10px 0; display: grid; gap: 6px; } legend { color: var(--dim); padding: 0 0 4px; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #24272d; border: 1px solid var(--line); border-radius: var(--r); padding: 8px 14px; max-width: min(640px, 90vw); z-index: 5; } #toast[data-state=bad] { border-color: var(--bad); }
+
+@media (max-width: 1180px) { body { grid-template-columns: 250px minmax(0, 1fr) 270px; } #grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } #library .row { flex-wrap: wrap; } }
+@media (max-width: 820px) {
+  body { display: flex; flex-direction: column; height: auto; overflow: auto; } header { flex-wrap: wrap; padding: 8px 0; }
+  #stage { flex: none; height: 62vh; } #library { height: 70vh; } main { order: -1; } header { order: -2; }
+}
+@media (prefers-reduced-motion: no-preference) { .card, button { transition: border-color .12s, background-color .12s; } }

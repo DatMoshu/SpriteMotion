@@ -170,6 +170,20 @@
             ],
             "description": "Source bone at the far end of the aligned chain (null: use missing_end_offset)."
           },
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Extra scale of what this bone carries, about its joint (default 1). For bodies whose joints match but whose head, feet or chest differ in size."
+          },
+          "offset": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Extra move of what this bone carries, in target rest space (metres)."
+          },
           "keep_orientation": {
             "type": "boolean",
             "description": "Translate only; keep the source orientation and scale (spine and head)."
@@ -322,6 +336,18 @@
           "offset": {
             "$ref": "#/$defs/vec3",
             "description": "Rest-pose offset in metres applied before binding."
+          },
+          "conform": {
+            "enum": ["shirt", "pants", "boots", "gloves", "plate", "legs", "arms", "helm", "neck", "robe", "skirt", "cloak", "waist", "vest", "hood", "hair", "beard"],
+            "description": "Fit a garment made for another body: split long faces, then move whole areas out of the skin with UO_Model3D's fit script for this kind of garment. Use instead of surface_clearance."
+          },
+          "girth": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "description": "Target bone name without .L/.R -> how much wider the garment is made across that bone. Its length is set by the bone map. Bones not listed scale evenly."
           },
           "surface_clearance": {
             "type": "number",

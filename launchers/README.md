@@ -30,6 +30,7 @@ Content tools (Content Studio, Fit Lab, the workbench) are described in [editor/
 | `editor/plate-armor-lab` | Open the sci-fi plate armor lab page (workspace\ultima-online\plate-armor-lab\index.html) in your browser, or say how to build it when it is missing. |  |
 | `editor/sprite-pose-editor` | THE launcher: open the Sprite Pose Editor (a Godot window that opens and returns) on a dataset. | `[dataset folder]  (default: SPRITEMOTION_DATASET)` |
 | `editor/tracksuit-lab` | Open the tracksuit lab page (workspace\ultima-online\tracksuit-lab\index.html) in your browser, or say how to build it when it is missing. |  |
+| `editor/wardrobe` | Open the Wardrobe (browse local 3D client models, dress the animated character, save outfits, export sprites) on http://127.0.0.1:8776 and keep it running here until Ctrl+C. | `[--folder <Models folder>] [--port <port>] [--no-browser]` |
 | `editor/workbench` | Start Content Studio and Fit Lab together for a pack, open both in your browser, and keep them running here until Ctrl+C. | `[pack]  (default: SPRITEMOTION_FIT_PACK, else the bundled cc0-starter)` |
 
 ## Data pipeline steps (numbered in order, then single jobs)
@@ -60,7 +61,7 @@ Content tools (Content Studio, Fit Lab, the workbench) are described in [editor/
 | `dev/blender-smoke` | Run the headless Blender smoke checks (FK agreement, rig export, camera projection, render placement); results land in workspace\blender-smoke. |  |
 | `dev/editor-screenshot` | Capture the Sprite Pose Editor on a dataset to workspace\screenshots\editor.png and print where it went. | `[dataset]  (default: examples\sample-character)` |
 | `dev/editor-tests` | Run the headless Sprite Pose Editor tests and print the result (report: tools\sprite-pose-editor\tests\output\test-report.json). |  |
-| `dev/fit-lab-web-tests` | Run the Fit Lab browser-code tests (node --test in tools\fit-lab\web) and print the result. |  |
+| `dev/fit-lab-web-tests` | Run the Fit Lab and Wardrobe browser-code tests (node --test in tools\fit-lab\web and tools\wardrobe\web) and print the result. |  |
 | `dev/install-blender-addon` | Install the SpriteMotion sheet add-on into your Blender (SPRITEMOTION_BLENDER) and enable it; this changes your Blender preferences. |  |
 | `dev/outfit-lab-tests` | Run the outfit-lab unittest suite (games\ultima-online\outfit-lab) and print the result. |  |
 | `dev/regenerate-sample` | Regenerate examples\sample-character (deterministic; the tests check it matches what is committed). |  |
@@ -68,7 +69,7 @@ Content tools (Content Studio, Fit Lab, the workbench) are described in [editor/
 | `dev/sample-loop` | Run the whole loop on the procedural sample (build .blend, export rig, fit, key, render, compare) into workspace\sample, then open the wave sheet. |  |
 | `dev/transfer-fixture` | Regenerate the synthetic transfer-artifact fixture in tests\fixtures\transfer (deterministic, no game data). | `[--out dir]  (default: tests/fixtures/transfer)` |
 | `dev/worktree-venv` | Build a shared-area venv for this checkout, install it editable with the test extras, and verify its import path. | `[--rebuild]  (default: reuse the venv and refresh the editable install)` |
-| `dev/whole-outfit` | Build a whole outfit from a Fit Lab catalogue and composite contact sheets in client layer order (local output, prints a per-slot table). | `build, body or composite ...  (see tools\whole-outfit\run.py --help)` |
+| `dev/whole-outfit` | Add your own item to a pack, preview its fit on the character, build outfits and export wiki or client media (local output, prints a per-slot table). | `add, preview, build, body, composite or export ...  (see tools\whole-outfit\run.py --help)` |
 
 | `dev/check-storage` | Validate external storage and the matching Python environment before starting this or a historical checkout. | `[--checkout PATH] [--python PATH] [--paths-only]` |
 

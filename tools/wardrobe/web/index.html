@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wardrobe</title>
+<link rel="stylesheet" href="wardrobe.css">
+<script type="importmap">
+{"imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<header>
+  <h1>Wardrobe</h1>
+  <label class="name">Outfit <input id="outfitName" type="text" value="New outfit" maxlength="60" spellcheck="false"></label>
+  <span id="saved" role="status" aria-live="polite">Nothing to save yet</span>
+  <span class="gap"></span>
+  <button id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+  <button id="redo" title="Redo (Ctrl+Y)" disabled>Redo</button>
+  <select id="openOutfit" aria-label="Open a saved outfit"></select>
+  <button id="save">Save outfit</button>
+  <button id="export" class="primary">Export sprites</button>
+</header>
+
+<aside id="library" aria-label="Library">
+  <div class="source">
+    <button id="pick">Choose Models folder</button>
+    <button id="paste" class="quiet" aria-expanded="false" aria-controls="pathRow">Type a path</button>
+    <form id="pathRow" hidden><input id="folder" type="text" placeholder="Models folder or one .grn file" aria-label="Models folder or one .grn file"><button>Open</button></form>
+    <p id="folderText" class="hint"></p>
+    <div id="scan" hidden><i></i></div>
+  </div>
+  <input id="search" type="search" placeholder="Search: cloak, plate, halberd…" aria-label="Search the library">
+  <div class="row">
+    <select id="kind" aria-label="Kind"><option value="wear">Wearable</option><option value="clothing">Clothing</option><option value="equipment">Weapons and shields</option><option value="body">Bodies</option><option value="motion">Motions</option><option value="creature">Creatures</option><option value="problem">Needs attention</option><option value="all">Everything</option></select>
+    <select id="slotFilter" aria-label="Slot"><option value="">Any slot</option></select>
+    <select id="sexFilter" aria-label="Cut"><option value="">Any cut</option><option value="male">Male cut</option><option value="female">Female cut</option></select>
+  </div>
+  <p id="count" class="hint" role="status"></p>
+  <div id="grid" role="listbox" aria-label="Models" tabindex="0"></div>
+</aside>
+
+<main>
+  <section id="stage" aria-label="Character">
+    <canvas id="view" tabindex="0" aria-label="Animated character. Drag to turn."></canvas>
+    <canvas id="sprite" hidden aria-label="Game-size preview"></canvas>
+    <div id="stageNote" role="status"></div>
+    <div class="modes" role="group" aria-label="View"><button data-mode="turn" aria-pressed="true">3D</button><button data-mode="game" aria-pressed="false">Game pixels</button></div>
+  </section>
+  <section id="transport" aria-label="Animation">
+    <button id="play" class="primary">Pause</button>
+    <select id="action" aria-label="Animation"></select>
+    <input id="frame" type="range" min="0" max="0" value="0" aria-label="Frame"><span id="frameText" class="num"></span>
+    <div id="facings" role="group" aria-label="Facing"></div>
+  </section>
+  <section id="results" hidden aria-label="Exported sprites"></section>
+</main>
+
+<aside id="side">
+  <section id="inspect" aria-label="Selected model" hidden>
+    <canvas id="big" aria-label="Selected model. Drag to turn."></canvas>
+    <h2 id="itemTitle"></h2>
+    <p id="itemMeta" class="hint"></p>
+    <ul id="itemNotes"></ul>
+    <div class="row" id="equipRow"><label id="slotPick" hidden>Slot <select id="equipSlot"></select></label><button id="equip" class="primary">Equip</button></div>
+  </section>
+  <section aria-label="Worn items">
+    <h2>Worn</h2>
+    <p id="wornEmpty" class="hint">Pick something in the library and press Equip.</p>
+    <ol id="worn"></ol>
+  </section>
+  <section id="fitPanel" aria-label="Fit" hidden>
+    <h2 id="fitTitle"></h2>
+    <div id="fit"></div>
+    <div class="row"><label>Dye <input id="dye" type="color" value="#ffffff"></label><button id="undye" class="quiet">No dye</button><button id="resetFit" class="quiet">Reset fit</button></div>
+  </section>
+</aside>
+
+<dialog id="exportDialog">
+  <form method="dialog">
+    <h2>Export sprites</h2>
+    <p class="hint">Blender renders every worn item on its own, checks the game file against the images, and stacks the outfit the way the client does.</p>
+    <fieldset id="exportActions"><legend>Animations</legend>
+      <label><input type="radio" name="cover" value="current" checked> The one on screen</label>
+      <label><input type="radio" name="cover" value="core"> Walk, stand, attack, spell, fall and ride</label>
+      <label><input type="radio" name="cover" value="full"> All 35, ready for the client (long)</label>
+    </fieldset>
+    <div class="row end"><button value="cancel">Cancel</button><button id="startExport" value="go" class="primary">Export</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="wardrobe.js"></script>
+</body>
+</html>

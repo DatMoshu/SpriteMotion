@@ -23,6 +23,7 @@ SCHEMA_FILES = {
     "spritemotion.equipment-slots": "equipment-slots.schema.json",
     "spritemotion.asset-pack": "asset-pack.schema.json",
     "spritemotion.transfer-artifact": "transfer-artifact.schema.json",
+    "spritemotion.outfit": "outfit.schema.json",
 }
 
 

@@ -29,6 +29,7 @@ file listed as owner.
 | `fit-lab-view.schema.json` | `spritemotion.fit-lab-view` | 1 | `tools/fit-lab/web/outfit.mjs` (browser localStorage) | `tools/fit-lab/web/outfit.mjs` |
 | `fit-reference.schema.json` | none | none | `tools/fit-lab/reference.py` (`reference.json`) | `tools/fit-lab/web/lab.js` |
 | `game.schema.json` | `spritemotion.game` | 1 | `games/<game>/game.json` | `common/pipeline/games.py`, `common/pipeline/status.py` |
+| `outfit.schema.json` | `spritemotion.outfit` | 1 | `tools/wardrobe/wardrobe.py` (saved outfits) | same module, `tools/wardrobe/web/wardrobe.js` |
 | `pose-annotations.schema.json` | `spritemotion.pose-annotations` | 1 | `common/poses/annotations.py` | same module, `tools/silhouette-fit/run.py` |
 | `skeleton.schema.json` | `spritemotion.skeleton` | 1 | `games/<game>/` skeleton files | `common/poses/skeleton.py` (`Skeleton.load`) |
 | `sprite-sequence.schema.json` | `spritemotion.dataset` | 1 | game adapters (`games/<game>/extraction/`) | `common/sprites/dataset.py` |

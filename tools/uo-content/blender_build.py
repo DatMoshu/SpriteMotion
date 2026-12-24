@@ -255,6 +255,7 @@ if spec.get('pack_mapping'):
     pack=pack_fit.load_pack(spec['pack_mapping'])
     objects=pack_fit.import_fitted(spec,rig,pack,body)
     pack_part=next((p for p in pack['parts'] if p['code']==spec.get('pack_part')),{})
+    if pack_part.get('conform'): pack_fit.conform(objects,pack_part)
     if pack_part.get('place')=='canonical': pack_fit.place_canonical(objects,pack_part)
     # The mapping's (lab-tuned) part settings are the defaults; explicit job settings add on top.
     fit=next((p for p in pack['parts'] if p['code']==spec.get('pack_part')),{})

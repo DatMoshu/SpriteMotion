@@ -104,7 +104,13 @@ def import_fitted(spec, rig, pack, body=None):
             else:
                 rotation = a.rotation_difference(b).to_matrix().to_4x4()
                 scale = max(low, min(high, b.length/a.length))
-            transforms[source] = Matrix.Translation(dest.head_local)@rotation@Matrix.Scale(scale, 4)@Matrix.Translation(-start)
+            scale *= aligned[source].get('scale', 1)
+            # Bodies with the same joints can still differ in build: `girth` widens a garment across the bone only.
+            girth = part.get('girth', {}).get(target.split('.')[0], scale)
+            across = Vector((0, 0, 1)) if source in keep else b.normalized()
+            size = Matrix.Scale(girth, 4)@Matrix.Scale(scale/girth, 4, across)
+            place = Matrix.Translation(dest.head_local+Vector(aligned[source].get('offset', (0, 0, 0))))
+            transforms[source] = place@size@rotation@Matrix.Translation(-start)
         # glTF creates mesh objects used only as bone display shapes; they are not equipment.
         bone_shapes = {p.custom_shape for p in arm.pose.bones if p.custom_shape is not None}
         for ob in [o for o in imported if o.type == 'MESH' and o not in bone_shapes]:
@@ -163,6 +169,15 @@ def clear_surface(objects, body, rig, clearance):
             if hit is not None and distance <= .05 and (vertex.co - hit).dot(normal) < clearance:
                 vertex.co = hit + normal * clearance
         ob.data.update()
+
+
+def conform(objects, part):
+    """Close-fitting garments made for another body: split long faces, then let UO_Model3D's fit script move whole areas
+    out of the skin and draw in what stands off too far. Folds keep their shape, unlike `clear_surface`, which moves
+    single vertices. `part['conform']` is the script's kind of garment (shirt, pants, boots, plate, ...)."""
+    for name, settings in (('uo_densify_item.py', {'KIND': part['conform']}), ('uo_fit_item.py', {'KIND': part['conform'], 'MATCH_ARMS': False})):
+        if name not in bpy.data.texts: raise ValueError(f'The installed UO model has no {name}; run pipeline.py setup again.')
+        _select(objects); run_script(bpy.data.texts[name].as_string(), name, settings)
 
 
 def run_script(source, name, overrides):

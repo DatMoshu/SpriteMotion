@@ -92,6 +92,7 @@ for n, item in enumerate(items_doc['items']):
     objects = pack_fit.import_fitted({'source_files': item['files'], 'palette': item.get('palette'),
                                       'pack_part': item['part']}, rig, pack, body)
     part = next(p for p in pack['parts'] if p['code'] == item['part'])
+    if part.get('conform'): pack_fit.conform(objects, part)
     if part.get('place') == 'canonical': pack_fit.place_canonical(objects, part)
     if part.get('bind') == 'canonical' or part.get('space') == 'target': pack_fit.bind_canonical(objects, part, MODEL.parents[1])
     else: pack_fit.bind(objects, rig, False)

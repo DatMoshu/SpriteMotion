@@ -44,6 +44,9 @@ its length, clamped to `fit.scale_clamp`. Every vertex is moved by the weighted 
 its weights are folded into the target bones. A bone that is not aligned (twist, finger, socket, a part's own cloth or
 hair bones) uses its nearest aligned ancestor (`fit.unmapped: nearest_mapped_ancestor`).
 
+A bone may also carry `scale` and `offset`: use them where the two bodies share a joint but differ in size beyond it, such as
+the head, the feet or the height of the chest. Measure both bodies; do not tune by eye. `tools/wardrobe/fitting.py` has an example.
+
 To animate fingers, explicitly align each finger segment with its target and next source joint. Give terminal
 segments `end: null, end_from_parent: true`. `proposed_target` remains informational; it never silently changes
 existing bindings. Paired rigid pieces retain one anchor **per mesh**, both in the lab and Blender.
@@ -69,6 +72,8 @@ One entry per part **type** (a helmet type, a left-hand type, and so on):
 | `place` | `canonical` puts a sword, shield or other held item into the hand with the model's own placement, so grip and angle match the original frames. The model stands upright with the grip down. |
 | `offset` | Rest-pose offset in metres, applied before binding (for example helmet crown clearance) |
 | `surface_clearance` | Optional rest-pose clearance in metres for close-fitting shells. Vertices within 5 cm of the body that penetrate its surface are projected outward before binding. Does not replace joint alignment or pose-time collision checks. |
+| `conform` | Fits a garment that was made for another body: long faces are split, then the UO model's own fit script moves whole areas out of the skin for this kind of garment (`shirt`, `plate`, `robe`, `cloak`, ...). Folds keep their shape. Use it instead of `surface_clearance` for low-poly items. |
+| `girth` | Target bone without `.L`/`.R` → how much wider the garment is made across that bone, for a source body that is thinner at the same joints. Length still comes from the bone map. |
 | `outline` | Optional brightness of the 1-pixel edge, 0 to 1 (unset: matched to the client's items, about 0.38). Thin items such as blades are all edge and need about 0.85, or they turn black. |
 | `rotate`, `scale` | Rest-pose rotation (degrees, XYZ about the item centre) and uniform scale |
 | `depth_scale` | Front-to-back multiplier on Blender Y about the item centre, before rotation. Defaults to 1; changes depth without changing width or height. Saved slot values replace the mapping default; scoped corrections multiply it. |

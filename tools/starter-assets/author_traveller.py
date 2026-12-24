@@ -23,7 +23,7 @@ COLORS = {  # sRGB
     'linen': '#c9b88c', 'linen shade': '#8d7a52', 'wool': '#54412f', 'wool dark': '#38291d', 'cloak': '#2f6472',
     'cloak trim': '#c79a45', 'boot': '#7b4a26', 'boot cuff': '#a06a38', 'sole': '#33231a', 'glove': '#6d4524',
     'glove cuff': '#96642f', 'belt': '#4a2c18', 'brass': '#d9a93f', 'hair': '#5e3519', 'hair light': '#7d4c25',
-    'cap': '#8c3a2b', 'cap band': '#5a2219', 'feather': '#e6dcc0', 'steel': '#8b98a6', 'steel dark': '#56626f',
+    'cap': '#8c3a2b', 'cap band': '#5a2219', 'feather': '#e6dcc0', 'steel': '#8b98a6', 'steel dark': '#56626f', 'blade': '#dfe6ee', 'blade dark': '#a3afbd',
     'jerkin': '#75502f', 'surcoat': '#7d2f2c', 'surcoat light': '#d8c79a', 'kilt': '#4a6340', 'kilt light': '#86915a', 'robe': '#4b4a86',
     'robe shade': '#2f2e58', 'bone': '#d8ccae', 'wood': '#7d5730', 'wood dark': '#5b3d20'}
 
@@ -295,7 +295,7 @@ def cap():
 
 def sword():
     """Upright: grip at the bottom, blade along +Z, edges along X. One sprite pixel is 28 mm: thinner than that, the blade
-    breaks into dots when it is seen edge-on."""
+    breaks into dots when it is seen edge-on. Like the originals it is broader and brighter than a real one, or it is lost."""
     def plate(half_x, half_y, z0, z1, tip=0.):
         ring = [(-1, 0), (-.5, -1), (.5, -1), (1, 0), (.5, 1), (-.5, 1)]          # flat faces, bevelled edges
         v = [(x*half_x*k, y*half_y, z) for z, k in ((z0, 1), (z1, .8)) for x, y in ring]
@@ -303,7 +303,7 @@ def sword():
         if tip: v.append((0, 0, z1+tip)); f += [(6+i, 6+(i+1) % 6, 12) for i in range(6)]
         else: f.append((6, 7, 8, 9, 10, 11))
         return [Vector(p) for p in v], f
-    blade = finish(new_object('Blade', *plate(.034, .017, .2, .86, .1)), lambda p: 'steel' if p.x < 0 else 'steel dark')
+    blade = finish(new_object('Blade', *plate(.047, .025, .2, .86, .1)), lambda p: 'blade' if p.x < 0 else 'blade dark')
     for face in blade.data.polygons: face.use_smooth = False
     guard = finish(new_object('Guard', *loft([((-.115, 0, .19), (1, 0, 0), .018, .02, .02), ((0, 0, .185), (1, 0, 0), .022, .024, .024), ((.115, 0, .19), (1, 0, 0), .018, .02, .02)], 10)), 'brass')
     grip = finish(new_object('Grip', *loft([((0, 0, .04), (0, 0, 1), .018, .018, .018), ((0, 0, .18), (0, 0, 1), .02, .018, .018)], 10)), 'belt')
