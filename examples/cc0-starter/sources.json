@@ -92,16 +92,6 @@
     "source": "Original primitive geometry; CC0 Quaternius rig",
     "source_sha256": "1f8171fa29e8ad0d4290f2d9c7d99b6dead8a79987140db3b220c3b62ee8cd0b"
   },
-  "starter-sword.glb": {
-    "sha256": "46d36fde626f74c590754265cd391ac7f6b656da967683084e3fd7084e9f38e4",
-    "source": "Kenney weapon-sword.glb mounted on CC0 Quaternius rig",
-    "source_sha256": "9a78c1d3543a0e3bf376971dfabb68f962c8c9d4e8bc4771b6ffdcff4c9a2833"
-  },
-  "starter-shield.glb": {
-    "sha256": "ef974610f6a8df8a7cf06a852aecec6d36a64dd6845219069606d17a414e884f",
-    "source": "Kenney shield-round.glb mounted on CC0 Quaternius rig",
-    "source_sha256": "a291d4364b97aa2030ec33321766a7c1b890a9db2372df3f16f05b03a38e8f35"
-  },
   "cap.glb": {
     "sha256": "eddd1253f88c64af81b9304ec5442af5fda81b6f3dfff88bf4a3beaa03a4cecf",
     "source": "Original parametric geometry; tools/starter-assets/author_traveller.py; CC0-1.0"

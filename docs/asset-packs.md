@@ -63,7 +63,10 @@ One entry per part **type** (a helmet type, a left-hand type, and so on):
 | `alternatives` | Other layers that fit some pieces of this type, chosen per asset |
 | `pair` | The mirrored part. Left and right pieces become one item, because one UO layer is one item. |
 | `studio_part` | Fit template in the studio (`helm`, `chest`, `arms`, `gloves`, `legs`, `boots`, `robe`, `cloak`, `skirt`, `weapon`, `shield`, `bow`, `quiver`) |
-| `bind` | `skinned` (deforms with its bones) or `rigid` (moves with one bone; metal must not stretch) |
+| `bind` | `canonical` (the UO model's own binder weights the item for its body part: cloak swing, robe and skirt leg push, smooth joints; use it unless there is a reason not to), `skinned` (keeps the pack's own bone weights) or `rigid` (moves with one bone; metal must not stretch) |
+| `bind_part` | Which of the model binder's parts to use when it differs from `studio_part`, for example `robe` for a surcoat with `studio_part: chest`. Names are the `PARTS` and `RIGID` tables of `uo_bind_item.py`. |
+| `space` | `source` (default: the pack's rest pose, moved onto the UO rig through the bone map) or `target` (the model was made directly on the UO rest pose: metres, Z up, facing -Y; no bone map is applied) |
+| `place` | `canonical` puts a sword, shield or other held item into the hand with the model's own placement, so grip and angle match the original frames. The model stands upright with the grip down. |
 | `offset` | Rest-pose offset in metres, applied before binding (for example helmet crown clearance) |
 | `surface_clearance` | Optional rest-pose clearance in metres for close-fitting shells. Vertices within 5 cm of the body that penetrate its surface are projected outward before binding. Does not replace joint alignment or pose-time collision checks. |
 | `rotate`, `scale` | Rest-pose rotation (degrees, XYZ about the item centre) and uniform scale |
@@ -72,6 +75,9 @@ One entry per part **type** (a helmet type, a left-hand type, and so on):
 | `weighted_bones` | Bones the pack's parts of this type are weighted to (sampled) |
 
 `uncovered_layers` lists the game's animated layers that the pack has no source for.
+
+The facing-dependent draw order of the layers is game data, not pack data: `draw_order` in the game's
+`equipment/layers.json` (`default`, plus `facings` for the ones that differ).
 
 Tune `offset`, `rotate`, `scale`, `bind` and `hide_body` per slot in the [fit lab](../tools/fit-lab/README.md).
 
@@ -93,6 +99,21 @@ paths for the checkout that reads it, so a lab folder copied to another checkout
 checkout's mapping. A catalog without `root` is the older form with absolute paths and still loads: when such a path is
 outside this checkout and the same file exists under this repository or the sidecar, that file is used and one warning
 is logged. A pack's own script writes the new form with `labpaths.relative(path, 'repo' | 'sidecar')`.
+
+## Adding your own item
+
+For a single new item no bone map is needed. Model it on the UO rest pose, export a self-contained GLB, then:
+
+```
+python tools/whole-outfit/run.py add     --pack DIR --id my-cap --slot Helm --file my-cap.glb
+python tools/whole-outfit/run.py preview --catalog DIR --out preview.png --close head
+python tools/whole-outfit/run.py build   --catalog DIR --work WORK --actions 0,4,9
+python tools/whole-outfit/run.py export  --catalog DIR --work WORK --out OUT --name my-cap --action 0
+```
+
+`add` writes a valid mapping entry (`space: target`, `bind: canonical`) and the catalogue; adding the same id again
+swaps the file and keeps a tuned fit. `preview` takes seconds, draws the item on the posed body and says when a model
+is in centimetres, off the body or too dense. See [whole-outfit](../tools/whole-outfit/README.md).
 
 ## Adding a pack
 

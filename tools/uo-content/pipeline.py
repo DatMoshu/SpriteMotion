@@ -316,11 +316,18 @@ def _finish(job):
                 raise ValueError(f'VD round-trip alpha/anchor mismatch: {key}, frame {i}')
             total += 1
     # Original pixels are a reference only, never substituted for the new item layer.
-    # The public (stripped) model carries no original frames; the review atlas then shows the item alone.
+    # The public (stripped) model carries no original frames; the review then shows the model's own rendered body.
     originals = job / 'original-frames.json'
     orig = json.loads(originals.read_text(encoding='utf-8'))['frames'] if originals.is_file() else {}
     review = job / 'review'
     review.mkdir(exist_ok=True)
+    body, skin_tone = {}, None
+    if not orig:
+        from body_frames import ensure, skin_tone
+        try:
+            body = ensure({b['action'] for b in meta['blocks'] if b['frames']})
+        except (OSError, ValueError, RuntimeError, storage.StorageLimit) as error:
+            print(f'Review without a body: {error}', flush=True)   # a missing backdrop must not fail a finished build
     items = []
     for b in meta['blocks']:
         if not b['frames']:
@@ -330,13 +337,15 @@ def _finish(job):
         for i, im in enumerate(native[(a, d)]):
             raw = orig.get(f'{a},{i},{d}')
             if raw:
-                body = Image.fromarray(np.frombuffer(zlib.decompress(base64.b64decode(raw)), np.uint8).reshape(120,136,4))
-                atlas.paste(body, (256*i + 60, 106))
+                body_image = Image.fromarray(np.frombuffer(zlib.decompress(base64.b64decode(raw)), np.uint8).reshape(120,136,4))
+                atlas.paste(body_image, (256*i + 60, 106))
+            elif a in body and (frame := body[a] / f'dir{d}' / f'{i:02d}.png').is_file():
+                atlas.paste(skin_tone(Image.open(frame).convert('RGBA')), (256*i, 0))
             atlas.paste(Image.fromarray(im), (256*i, 256))
         name = f'a{a:02d}-d{d}.png'
         atlas.save(review / name)
         items.append(dict(action=a, dir=d, name=b['name'], count=len(b['frames']), file=name))
-    write_json(review / 'manifest.json', dict(name=spec['name'], sequences=items, fps=8, anchor=[128,192],
+    write_json(review / 'manifest.json', dict(name=spec['name'], sequences=items, fps=12.5, body='original' if orig else 'model' if body else None, anchor=[128,192],
         stored_facings=['SE','S','SW','W','NW'], mirror_axis=127.5))
     shutil.copy2(HERE / 'review.html', review / 'index.html')
     sheet = Image.new('RGB', (5*256, 3*256), '#212832')

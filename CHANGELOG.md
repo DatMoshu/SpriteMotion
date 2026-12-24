@@ -6,7 +6,21 @@
 - README reorganized: how it works, components, quick start, documentation map, repository layout, development and
   credits. Setup now points at the vendored body: `pipeline.py setup --source third_party/UO_Model3D_v13`.
 
+### Starter equipment and binding
+- New pack options: `bind: canonical` (the UO model's own binder), `bind_part`, `space: target` (items modelled on the UO
+  rest pose) and `place: canonical` (held items). The starter outfit uses them; cloak swing, robe leg push and grips now
+  match the model.
+- The starter clothing, armour, hair, sword and round shield are new CC0 pieces made for the UO body; a cap is added.
+  `starter-sword.glb` and `starter-shield.glb` are replaced by `traveller-sword.glb` and `traveller-shield.glb`.
+- Small-hole filling and crumb removal in the sprite clean-up are on again (they were set to 0).
+- Item reviews show the model's rendered body when there are no original client frames.
+
 ### Whole-outfit render
+- `add` registers a new item in one command; `preview` shows it on the posed body in seconds and warns about units and
+  position; `export` writes native frames, a sheet, a GIF and a lossless APNG. `build` runs in parallel and resumes.
+- Layers are stacked in the client's draw order for each facing (`draw_order` in the equipment document). Before, the
+  cloak was drawn first for every facing.
+- Animations use the client's 80 ms delay, one palette per GIF and a tinted body, rendered once per model.
 - `composite` accepts UO layer slot names (the CC0 starter) as well as pack slot names, in client draw order.
 - `body` writes to `DIR/body/body` again (the renderer joins its output folder and layer name as a string).
 

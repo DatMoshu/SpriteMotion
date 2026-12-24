@@ -1,4 +1,4 @@
-"""Blender side of `run.py body`: render the bare canonical body for the outfit compositor's base layer."""
+"""Blender side of body_frames.py: render the bare canonical body for chosen actions."""
 import ast
 import sys
 from pathlib import Path

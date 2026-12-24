@@ -4,7 +4,6 @@
     python tools/whole-outfit/run.py preview   --catalog lab-items.json --out sheet.png [--close head] [--poses rest,0:3,9:3] ITEM_ID...
     python tools/whole-outfit/run.py build     --catalog lab-items.json --work DIR [--adjustments lab-adjustments.json]
                                                [--actions 0,4,9 | full] [--parallel 4] [--force] ITEM_ID...
-    python tools/whole-outfit/run.py body      --work DIR [--actions ...]
     python tools/whole-outfit/run.py composite --catalog lab-items.json --work DIR --out DIR [--items a,b,...]
                                                [--skin '#c68e66' | none] [--direction 2] [--story ID]
     python tools/whole-outfit/run.py export    --catalog lab-items.json --work DIR --out DIR --name walk-outfit
@@ -16,7 +15,7 @@ warns about wrong units or position, so fits are settled before any sprite is bu
 
 `--catalog` also takes a pack folder, or `cc0-starter` for the bundled pack without a Fit Lab export. `build` makes one job per item and
 records it in DIR/jobs.json; items whose inputs, fit and renderer are unchanged are skipped, and --parallel runs several
-at once, each in its own content store under DIR. `body` renders the bare body into DIR/body. `composite` stacks the
+at once, each in its own content store under DIR. The bare body is rendered once per model and shared. `composite` stacks the
 frames in the client's draw order for each facing (games/ultima-online/equipment/layers.json `draw_order`), checks every
 frame and writes contact sheets, an overview, two GIFs and a per-slot table named
 spritemotion_<story>_<subject>_<kind>_<YYYYMMDD-HHMM>.<ext>. `export` writes one action as lossless frames in client
@@ -36,11 +35,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools/uo-content'))
+from body_frames import SKIN, folders, skin_tone
 ACTIONS = (0, 4, 9, 17, 22, 25)
 FACINGS = ('SE', 'S', 'SW', 'W', 'NW')      # stored directions 0-4; the client mirrors 3, 2, 1 for N, NE, E
 FRAME_MS = 80                                # the classic client's character animation delay
 LOOPING = {0, 1, 2, 3, 4, 15, 23, 24, 25}    # walks, runs and stands repeat; other actions play once and hold
-SKIN = '#d9a27a'
 # Pack slot names, back to front, for parts that share one UO layer (a modular pack's knees and boots).
 ORDER = ['back', 'boots', 'knees', 'legs', 'hips', 'chest', 'upper-arms', 'forearms', 'elbows', 'shoulders', 'gloves',
          'hip-back', 'hip-front', 'hip-sides', 'face', 'hair', 'helm']
@@ -212,7 +211,7 @@ def build(args):
         todo.append((item_id, spec, key))
     if not todo: return
     workers = max(1, min(args.parallel, len(todo))); lock = threading.Lock(); free = list(range(workers)); failed = []
-    threads = str(max(1, (os.cpu_count() or 4)//workers))
+    threads = str(max(1, (os.cpu_count() or 4)//4//workers))   # a quarter of the machine in total; SPRITEMOTION_RENDER_THREADS overrides
 
     def one(entry):
         item_id, spec, key = entry
@@ -225,7 +224,7 @@ def build(args):
             env.setdefault('SPRITEMOTION_RENDER_THREADS', threads)
             done = subprocess.run([sys.executable, str(ROOT/'tools/uo-content/pipeline.py'), 'build', '--spec', str(path), '--asset', spec['source_files'][0]],
                                   env=env, capture_output=True, text=True, cwd=ROOT,
-                                  creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))   # a long batch leaves the desktop usable
+                                  creationflags=getattr(subprocess, 'IDLE_PRIORITY_CLASS', 0))   # a long batch leaves the desktop usable
             job = (done.stdout.split() or [''])[0]
             with lock:
                 if done.returncode:
@@ -240,21 +239,9 @@ def build(args):
 
 
 def body(args):
-    import pipeline
-    backend = pipeline.BACKEND
-    blend = next((backend/'model').glob('*.blend'))
-    out = Path(args.work)/'body'; out.mkdir(parents=True, exist_ok=True)
-    command = [pipeline.blender_path(), '--background', '--factory-startup', '--python-exit-code', '1', str(blend), '--python',
-               str(Path(__file__).with_name('body_render.py')), '--', str(backend), str(out) + '/', ','.join(map(str, parse_actions(args.actions)))]   # the renderer appends LAYER to OUT_DIR as a string
-    with pipeline.storage.Store(Path(args.work)).session() as store:
-        result = store.process(command, out)
-    if result:
-        raise SystemExit(result)
-
-
-def action_folders(base):
-    """{action id: frames folder}, read from the names the renderer writes (NN_action_name)."""
-    return {int(p.name.split('_')[0]): p for p in Path(base).iterdir() if p.is_dir()}
+    """Optional: warm the shared body cache. Compositing renders whatever is missing by itself."""
+    import body_frames
+    print(len(body_frames.ensure(parse_actions(args.actions))), 'body actions in', body_frames.cache_folder())
 
 
 def client_colours(image):
@@ -263,21 +250,6 @@ def client_colours(image):
     from PIL import Image
     px = np.array(image.convert('RGBA')); five = px[..., :3].astype(np.uint16) >> 3
     px[..., :3] = (five << 3) | (five >> 2); px[..., 3] = np.where(px[..., 3] >= 128, 255, 0); px[px[..., 3] == 0] = 0
-    return Image.fromarray(px)
-
-
-def skin_tone(image, colour):
-    """Hue the grey body the way the client does: brightness picks a step on a ramp of one colour. The ramp is our own
-    (dark warm shadow, the colour, a pale highlight), not a hue from the game files."""
-    import numpy as np
-    from PIL import Image
-    if not colour or colour == 'none': return image
-    if len(colour) != 7 or colour[0] != '#': raise ValueError('--skin must be #RRGGBB or none.')
-    mid = np.array([int(colour[i:i+2], 16) for i in (1, 3, 5)], float)
-    px = np.array(image.convert('RGBA')); level = px[..., :3].max(-1)/255.
-    stops = np.stack([[0, 0, 0], mid*[.42, .3, .3], mid, 255-(255-mid)*.55])
-    ramp = np.stack([np.interp(level, [0, .3, .72, 1], stops[:, c]) for c in range(3)], -1)
-    px[..., :3] = np.clip(ramp+.5, 0, 255).astype(np.uint8)
     return Image.fromarray(px)
 
 
@@ -299,9 +271,11 @@ class Outfit:
         missing = [i for i in chosen if i not in jobs]
         if missing: raise SystemExit(f'Build these items first: {", ".join(missing)}')
         self.jobs = {i: job_dir(self.work, jobs[i]) for i in chosen}
-        self.skin = args.skin; self.body = action_folders(self.work/'body/body/frames')
-        self.folders = {i: action_folders(p/'render/clothing/frames') for i, p in self.jobs.items()}
-        self.actions = sorted(set(self.body).intersection(*map(set, self.folders.values())))
+        self.skin = args.skin
+        self.folders = {i: folders(p/'render/clothing/frames') for i, p in self.jobs.items()}
+        self.actions = sorted(set.intersection(*map(set, self.folders.values())))
+        import body_frames
+        self.body = body_frames.ensure(self.actions if getattr(args, 'action', None) is None else [args.action])
         self.stats = {i: {'bad': [], 'empty': 0, 'edge': [], 'specks': []} for i in chosen}
 
     def order(self, direction): return sorted(self.jobs, key=lambda i: draw_rank(self.catalog[i]['slot'], direction))
@@ -406,7 +380,7 @@ def export(args):
     """One action as frames/ (native 256x256 client colours), a sheet, a GIF and a lossless APNG, plus export.json."""
     from PIL import Image
     outfit = Outfit(args); action = args.action
-    if action not in outfit.actions: raise SystemExit(f'Action {action} is not built for every item and the body. Built: {outfit.actions}')
+    if action not in outfit.actions: raise SystemExit(f'Action {action} is not built for every item. Built: {outfit.actions}')
     directions = [int(d) for d in args.directions.split(',')]; root = Path(args.out)/args.name; root.mkdir(parents=True, exist_ok=True)
     frames = {d: outfit.frames(action, d) for d in directions}; count = len(frames[directions[0]])
     for d in directions:
@@ -445,7 +419,7 @@ def main():
     b = sub.add_parser('build'); b.add_argument('--catalog', required=True); b.add_argument('--adjustments')
     b.add_argument('--work', required=True); b.add_argument('--actions'); b.add_argument('--parallel', type=int, default=1)
     b.add_argument('--force', action='store_true', help='rebuild items whose inputs did not change'); b.add_argument('items', nargs='*')
-    y = sub.add_parser('body'); y.add_argument('--work', required=True); y.add_argument('--actions')
+    y = sub.add_parser('body'); y.add_argument('--actions')
     c = sub.add_parser('composite'); c.add_argument('--direction', type=int, default=2)
     c.add_argument('--story', default='whole-outfit', help='story id used in the evidence file names')
     e = sub.add_parser('export'); e.add_argument('--name', required=True); e.add_argument('--action', type=int, required=True)

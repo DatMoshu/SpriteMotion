@@ -12,16 +12,16 @@ The catalog covers every entry in SpriteMotion's 25-layer UO equipment table:
 
 Sources are [Kenney Mini Dungeon](https://kenney.nl/assets/mini-dungeon),
 [Quaternius Modular Character Outfits — Fantasy (free standard)](https://quaternius.com/packs/modularcharacteroutfitsfantasy.html),
-and simple original accessories dedicated to CC0. The original accessories are basic fitting examples,
-not a commercial-quality outfit collection. See [Kenney's license](License.txt),
+and original SpriteMotion pieces dedicated to CC0. The clothing, armour, hair, cap, sword and round shield are
+SpriteMotion's own, modelled on the UO rest pose so they fit without a bone map; the hood is Quaternius's, the spear
+and rectangular shield Kenney's. See [Kenney's license](License.txt),
 [Quaternius's license](License-Quaternius.txt), [supplement license](supplement-license.txt),
 and [per-file provenance](provenance.json).
 
 The GLBs are stored with Git LFS. After cloning, run `git lfs install` once and `git lfs pull` to fetch them; without that the files are small text pointers, and the tests that read the GLBs skip with a reason.
 
-Every GLB includes its textures. No account or asset download is required. Source clothing has exposed
-skin faces removed; no geometry from the UO body is bundled. Shirts and tunics intentionally reuse the
-same example shape on different layers. These are starting fits, not approved game-ready exports.
+Every GLB includes its colours. No account or asset download is required, and no geometry from the UO body is bundled.
+They are worked examples of clean fits at sprite size, not a finished art set.
 
 ## Try a supplied asset
 
@@ -36,7 +36,7 @@ python tools/starter-assets/run.py weapon-sword
 ```
 
 Run `python tools/starter-assets/run.py --list` for every slot and its route.
-For example: `boots`, `shirt`, `hood`, `gloves`, `cloak`, `backpack`, `robe`, `ring`.
+For example: `boots`, `shirt`, `cap`, `hood`, `gloves`, `cloak`, `backpack`, `robe`, `ring`.
 Add `--smoke` for a quick idle/direction-0 render. Default previews include walk, idle,
 attack, fall and mounted actions. Jobs appear in Content Studio at http://127.0.0.1:8772.
 Review placement and occlusion before exporting a full animation; automatic placement is only a starting point.
@@ -60,12 +60,19 @@ paperdoll/internal entries explain their separate route. Saved starter lab fits 
 
 ## Rebuild the distributable sources
 
-Download/extract the creator's free standard outfit archive, then run Blender with
-`tools/starter-assets/prepare_blender.py -- <extracted-pack-root> examples/cc0-starter`.
-This script reads only CC0 source files and creates original primitive accessories; it never reads the UO model.
-It emits `sources.json` with hashes. Update the matching provenance entries after reviewing regenerated files.
+The SpriteMotion pieces are parametric. Change a number in `tools/starter-assets/author_traveller.py` and run
+`blender -b --factory-startup --python tools/starter-assets/author_traveller.py -- examples/cc0-starter [name ...]`.
+Check the result with `python tools/whole-outfit/run.py preview --catalog cc0-starter --out preview.png <name>`.
+
+For the hood and jewellery, extract Quaternius's free standard outfit archive and run
+`tools/starter-assets/prepare_blender.py -- <extracted-pack-root> examples/cc0-starter` with Blender.
+Neither script reads the UO model. Both record hashes in `sources.json`; copy the changed entries to `provenance.json`
+after reviewing the files.
 
 ## Add your own assets
+
+The quickest route for one item is `tools/whole-outfit/run.py add`, then `preview`, `build` and `export`: see
+[whole-outfit](../../tools/whole-outfit/README.md). In the browser:
 
 1. Start `launchers/editor/content-studio.bat` or `python tools/uo-content/studio.py`.
 2. Select the equipment type and upload a self-contained GLB (recommended), FBX, STL or BLEND.
